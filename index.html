@@ -4,63 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0d10">
-  <meta name="description" content="Drone Assembly Lab: un laboratorio digital para explorar componentes de drones y composiciones visuales en 3D.">
-  <title>Drone Assembly Lab — Taller digital 3D</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0b0d10;--surface:#15191d;--line:#30363b;--text:#f2f3f0;--muted:#aab1b4;--yellow:#ffc800}
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    a{color:inherit}
-    a:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
-    .wrap{width:min(1120px,calc(100% - 40px));margin:auto}
-    .skip{position:absolute;left:-9999px;top:0;padding:12px;background:var(--yellow);color:#101010}
-    .skip:focus{left:12px;z-index:10}
-    header{border-bottom:1px solid var(--line)}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:76px}
-    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;letter-spacing:.045em}
-    .mark{display:grid;place-items:center;width:36px;height:36px;border:2px solid var(--yellow);color:var(--yellow);font-size:19px;line-height:1;transform:rotate(-10deg)}
-    nav{display:flex;gap:25px;color:var(--muted);font-size:.9rem}
-    nav a{text-decoration:none}
-    nav a:hover{color:var(--yellow)}
-    .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:55px;min-height:580px;padding:88px 0}
-    .eyebrow{display:inline-flex;gap:9px;align-items:center;color:var(--yellow);text-transform:uppercase;font-size:.75rem;font-weight:800;letter-spacing:.15em}
-    .eyebrow:before{content:"";width:22px;height:2px;background:currentColor}
-    h1{font-size:clamp(3rem,6vw,5.5rem);line-height:1.02;letter-spacing:-.06em;margin:20px 0 24px;max-width:650px}
-    h1 span{color:var(--yellow)}
-    .lead{color:var(--muted);font-size:1.15rem;max-width:570px;margin:0 0 30px}
-    .actions{display:flex;flex-wrap:wrap;gap:12px}
-    .button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 19px;border:1px solid var(--yellow);text-decoration:none;font-weight:750;font-size:.9rem}
-    .button.primary{background:var(--yellow);color:#101010}
-    .button.secondary{color:var(--yellow)}
-    .button:hover{filter:brightness(1.12)}
-    .visual{position:relative;aspect-ratio:1.13;background:radial-gradient(circle at 50% 45%,#293036 0,#171c20 46%,#101317 75%);border:1px solid var(--line);overflow:hidden}
-    .visual:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:26px 26px;transform:perspective(350px) rotateX(58deg) scale(1.7);transform-origin:bottom}
-    .visual svg{position:absolute;inset:8%;width:84%;height:84%;filter:drop-shadow(0 24px 20px #0009)}
-    .visual-label{position:absolute;left:20px;bottom:18px;color:var(--muted);font:700 .7rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em}
-    .visual-label b{color:var(--yellow)}
-    section{padding:83px 0;border-top:1px solid var(--line)}
-    h2{font-size:clamp(1.8rem,3.5vw,2.8rem);line-height:1.12;letter-spacing:-.035em;margin:10px 0 16px}
-    .section-intro{max-width:740px;color:var(--muted);margin:0 0 30px}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .card{border:1px solid var(--line);background:var(--surface);padding:25px;min-height:190px}
-    .number{font:700 .78rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--yellow)}
-    h3{margin:17px 0 9px;font-size:1.14rem}
-    .card p{color:var(--muted);margin:0;font-size:.94rem}
-    .note{border-left:3px solid var(--yellow);background:var(--surface);padding:22px 25px;max-width:800px;color:var(--muted)}
-    .note strong{color:var(--text)}
-    footer{padding:29px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
-    footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    @media(max-width:800px){.hero{grid-template-columns:1fr;gap:30px;padding:65px 0}.visual{max-width:600px;width:100%;margin:auto}.grid{grid-template-columns:1fr 1fr}}
-    @media(max-width:560px){.wrap{width:min(100% - 32px,1120px)}.top{align-items:flex-start;flex-direction:column;padding:16px 0;gap:12px}nav{gap:18px}.hero{padding:50px 0}.grid{grid-template-columns:1fr}section{padding:60px 0}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  </style>
+  <meta name="description" content="Dron Assembly Lab: un laboratorio digital para explorar componentes de drones y composiciones visuales en 3D.">
+  <title>Dron Assembly Lab — Taller digital 3D</title>
+  <style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--bg:#0b0d10;--surface:#15191d;--line:#30363b;--text:#f2f3f0;--muted:#aab1b4;--yellow:#ffc800}*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);margin:0;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}a{color:inherit}a:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}.wrap{width:min(1120px,100% - 40px);margin:auto}.skip{background:var(--yellow);color:#101010;padding:12px;position:absolute;top:0;left:-9999px}.skip:focus{z-index:10;left:12px}header{border-bottom:1px solid var(--line)}.top{justify-content:space-between;align-items:center;gap:20px;min-height:76px;display:flex}.brand{letter-spacing:.045em;align-items:center;gap:12px;font-weight:800;text-decoration:none;display:flex}.mark{border:2px solid var(--yellow);width:36px;height:36px;color:var(--yellow);place-items:center;font-size:19px;line-height:1;display:grid;transform:rotate(-10deg)}nav{color:var(--muted);gap:25px;font-size:.9rem;display:flex}nav a{text-decoration:none}nav a:hover{color:var(--yellow)}.hero{grid-template-columns:1fr 1fr;align-items:center;gap:55px;min-height:580px;padding:88px 0;display:grid}.eyebrow{color:var(--yellow);text-transform:uppercase;letter-spacing:.15em;align-items:center;gap:9px;font-size:.75rem;font-weight:800;display:inline-flex}.eyebrow:before{content:"";background:currentColor;width:22px;height:2px}h1{letter-spacing:-.06em;max-width:650px;margin:20px 0 24px;font-size:clamp(3rem,6vw,5.5rem);line-height:1.02}h1 span{color:var(--yellow)}.lead{color:var(--muted);max-width:570px;margin:0 0 30px;font-size:1.15rem}.actions{flex-wrap:wrap;gap:12px;display:flex}.button{border:1px solid var(--yellow);justify-content:center;align-items:center;min-height:46px;padding:10px 19px;font-size:.9rem;font-weight:750;text-decoration:none;display:inline-flex}.button.primary{background:var(--yellow);color:#101010}.button.secondary{color:var(--yellow)}.button:hover{filter:brightness(1.12)}.visual{aspect-ratio:1.13;border:1px solid var(--line);background:radial-gradient(circle at 50% 45%,#293036 0,#171c20 46%,#101317 75%);position:relative;overflow:hidden}.visual:before{content:"";transform-origin:bottom;background-image:linear-gradient(#ffffff0b 1px,#0000 1px),linear-gradient(90deg,#ffffff0b 1px,#0000 1px);background-size:26px 26px;position:absolute;inset:0;transform:perspective(350px)rotateX(58deg)scale(1.7)}.visual svg{filter:drop-shadow(0 24px 20px #0009);width:84%;height:84%;position:absolute;inset:8%}.visual-label{color:var(--muted);letter-spacing:.08em;font:700 .7rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;position:absolute;bottom:18px;left:20px}.visual-label b{color:var(--yellow)}section{border-top:1px solid var(--line);padding:83px 0}h2{letter-spacing:-.035em;margin:10px 0 16px;font-size:clamp(1.8rem,3.5vw,2.8rem);line-height:1.12}.section-intro{max-width:740px;color:var(--muted);margin:0 0 30px}.grid{grid-template-columns:repeat(3,1fr);gap:14px;display:grid}.card{border:1px solid var(--line);background:var(--surface);min-height:190px;padding:25px}.number{color:var(--yellow);font:700 .78rem ui-monospace,SFMono-Regular,Consolas,monospace}h3{margin:17px 0 9px;font-size:1.14rem}.card p{color:var(--muted);margin:0;font-size:.94rem}.note{border-left:3px solid var(--yellow);background:var(--surface);max-width:800px;color:var(--muted);padding:22px 25px}.note strong{color:var(--text)}footer{border-top:1px solid var(--line);color:var(--muted);padding:29px 0;font-size:.85rem}footer .wrap{flex-wrap:wrap;justify-content:space-between;gap:12px;display:flex}@media (width<=800px){.hero{grid-template-columns:1fr;gap:30px;padding:65px 0}.visual{width:100%;max-width:600px;margin:auto}.grid{grid-template-columns:1fr 1fr}}@media (width<=560px){.wrap{width:min(100% - 32px,1120px)}.top{flex-direction:column;align-items:flex-start;gap:12px;padding:16px 0}nav{gap:18px}.hero{padding:50px 0}.grid{grid-template-columns:1fr}section{padding:60px 0}}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header>
     <div class="wrap top">
-      <a class="brand" href="#inicio" aria-label="Drone Assembly Lab, inicio"><span class="mark" aria-hidden="true">◇</span> DRONE ASSEMBLY LAB</a>
+      <a class="brand" href="#inicio" aria-label="Dron Assembly Lab, inicio"><span class="mark" aria-hidden="true">◇</span> DRON ASSEMBLY LAB</a>
       <nav aria-label="Navegación principal"><a href="#concepto">Concepto</a><a href="#modulos">Módulos</a><a href="#estado">Estado</a></nav>
     </div>
   </header>
@@ -71,7 +23,7 @@
         <h1>Explorá cada pieza. <span>Entendé el conjunto.</span></h1>
         <p class="lead">Un espacio 3D para inspeccionar componentes de drones y estudiar cómo se organizan en una composición visual, desde el frame hasta las hélices.</p>
         <div class="actions">
-          <a class="button primary" href="#concepto">Conocer el proyecto <span aria-hidden="true">&nbsp;↗</span></a>
+          <a class="button primary" href="./taller.html">Entrar al taller <span aria-hidden="true">&nbsp;↗</span></a>
           <a class="button secondary" href="https://github.com/mpiccolidev/DroneAssemblyLab">Ver repositorio <span aria-hidden="true">&nbsp;↗</span></a>
         </div>
       </div>
@@ -93,7 +45,7 @@
       <div class="wrap">
         <span class="eyebrow">El concepto</span>
         <h2>Una mesa de trabajo para explorar</h2>
-        <p class="section-intro">Drone Assembly Lab plantea un taller virtual de inspección y composición visual. La idea es seleccionar componentes, observarlos desde distintos ángulos y construir una vista del conjunto en una mesa 3D.</p>
+        <p class="section-intro">Dron Assembly Lab plantea un taller virtual de inspección y composición visual. La idea es seleccionar componentes, observarlos desde distintos ángulos y construir una vista del conjunto en una mesa 3D.</p>
         <div class="note"><strong>Alcance:</strong> exploración visual y aprendizaje de componentes. El proyecto no ofrece instrucciones de montaje físico, conexión eléctrica ni validación de vuelo.</div>
       </div>
     </section>
@@ -113,11 +65,12 @@
       <div class="wrap">
         <span class="eyebrow">Estado del proyecto</span>
         <h2>En desarrollo</h2>
-        <p class="section-intro">Esta página presenta la dirección del laboratorio. El simulador interactivo todavía no está publicado aquí.</p>
+        <p class="section-intro">Probá el taller interactivo con seis familias de piezas, acabados por material y guardado local en este navegador.</p>
         <a class="button secondary" href="https://github.com/mpiccolidev/DroneAssemblyLab">Seguir el repositorio <span aria-hidden="true">&nbsp;↗</span></a>
       </div>
     </section>
   </main>
-  <footer><div class="wrap"><span>© 2026 Drone Assembly Lab</span><span>Un proyecto de Mauro Iván Piccoli</span></div></footer>
+  <footer><div class="wrap"><span>© 2026 Dron Assembly Lab</span><span>Un proyecto de Mauro Iván Piccoli</span></div></footer>
 </body>
 </html>
+
