@@ -41,3 +41,34 @@ body.building #parts,body.building #paint{display:none}
  #msg{bottom:15%}
 }
 
+#guide{position:fixed;z-index:2;top:77px;right:17px;width:228px;border-radius:14px;background:#10191eee;border:1px solid #ffffff20;padding:13px;font-size:13px;line-height:1.38;color:#edf1f3;box-shadow:0 8px 28px #0003}
+#guide b{font-size:10px;color:var(--lime);letter-spacing:1px}#guide p{margin:6px 0 0}
+#guide button{background:#324348;height:29px;margin-top:6px;font-size:12px;display:inline-flex;padding:0 7px;width:auto}
+#guide button:disabled{opacity:.42}
+@media(max-width:700px){#guide{width:170px;top:100px;padding:8px;font-size:11px;right:8px}}
+
+@media(min-width:900px){.progress{left:67%;width:154px}}
+#lampArrows,#practice{position:fixed;z-index:2;display:flex;background:#111a20ed;border:1px solid #ffffff24;border-radius:13px;align-items:center;padding:3px;transform:translate(-50%,-50%)}
+#lampArrows button{width:28px;height:26px;font-size:21px}
+#practice{bottom:56px;left:50%;gap:7px;font-size:12px;padding-left:10px;white-space:nowrap}
+#practice button{width:auto;padding:5px 8px;height:28px;color:var(--lime)}
+#practice[hidden],#lampArrows[hidden]{display:none}
+@media(max-width:650px){#practice{bottom:105px;max-width:96vw;white-space:normal}#screenView{display:none}}
+
+#practice:not([hidden])~#msg{bottom:155px}body.building #practice{bottom:125px}body.building #practice:not([hidden])~#msg{bottom:190px}
+
+#guide{background:none;border:0;box-shadow:none;text-shadow:0 1px 3px #000,0 1px 6px #000,0 0 2px #000;padding:0;right:20px;top:75px;width:210px;font-weight:600;pointer-events:none}
+#guide b{font-size:13px;color:#c4ff75}#guide p{display:inline;margin-left:6px}#guide button{pointer-events:auto}
+#buildInfo,#practice,body.building #practice{bottom:12px;transform:none;left:12px;right:auto}
+#practice,body.building #practice{left:auto;right:12px}
+#msg,body.building #msg,#practice:not([hidden])~#msg,body.building #practice:not([hidden])~#msg{left:12px;bottom:68px;transform:none;max-width:290px;top:auto}
+body.building #clear,#replay{display:none}
+#session{color:#f7f9fa;background:#161c22;border:1px solid #ffffff26;border-radius:20px;padding:24px;width:min(380px,90vw);margin:auto;box-shadow:0 18px 70px #0009}
+#session::backdrop{background:#070b10aa;backdrop-filter:blur(4px)}
+#session h2{font-size:20px;margin:0}#session p{line-height:1.5;color:#bcc7cd;font-size:14px;margin:14px 0 20px}
+#session button{width:auto;padding:0 14px;background:#ffffff13;display:inline-flex;border-radius:10px}
+#session #fresh{float:right;background:#ff956b;color:#141719}#choices button{width:100%;margin-bottom:10px;color:var(--lime)}
+@media(max-width:1120px){#buildInfo,#practice,body.building #practice{bottom:76px}#msg,body.building #msg,#practice:not([hidden])~#msg,body.building #practice:not([hidden])~#msg{bottom:128px}}
+@media(max-width:700px){#guide{top:23%;right:12px;width:165px;font-size:12px}#buildInfo{max-width:47vw;white-space:normal;left:5px}#practice,body.building #practice{right:5px;max-width:47vw;font-size:11px}#step{font-size:11px}nav button{min-width:30px;width:30px}}
+@media(max-height:550px){nav{display:grid;grid-template-columns:1fr 1fr}nav hr{display:none}#guide{top:60px;right:76px}}
+
