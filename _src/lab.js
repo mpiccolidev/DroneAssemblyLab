@@ -1,14 +1,16 @@
+import {workshop} from './workshop.js'
+import {puzzle} from './puzzle.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
-const $=s=>document.querySelector(s),r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(36,1,.001,30)
+const $=s=>document.querySelector(s),r=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"}),s=new T.Scene(),c=new T.PerspectiveCamera(36,1,.001,30)
 document.body.append(r.domElement)
-r.setPixelRatio(Math.min(devicePixelRatio,2))
-r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
+r.setPixelRatio(Math.min(devicePixelRatio,1.4,Math.sqrt(1700000/(innerWidth*innerHeight))))
+r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;r.shadowMap.type=T.PCFShadowMap
 const orbit=new OrbitControls(c,r.domElement)
-orbit.maxPolarAngle=1.54;orbit.minDistance=.09;orbit.maxDistance=2
-function rootVisible(){return document.body.classList.contains('reference')} function reset(){orbit.target.set(0,rootVisible()?.04:0,0);if(rootVisible())c.position.set(.41,.51,.63).multiplyScalar(Math.max(1.22,1.55/c.aspect));else c.position.set(.035,.53,.28).multiplyScalar(Math.max(1.09,1.59/c.aspect));orbit.update()}
+orbit.maxAzimuthAngle=1.68;orbit.minAzimuthAngle=-1.68;orbit.maxPolarAngle=1.54;orbit.minDistance=.09;orbit.maxDistance=3.5
+function rootVisible(){return document.body.classList.contains('reference')} function reset(){orbit.target.set(0,rootVisible()?.04:0,0);if(rootVisible())c.position.set(.17,.49,.53).multiplyScalar(Math.max(1,1.25/c.aspect));else {orbit.target.set(0,.025,-.032);c.position.set(0,.495,.574).multiplyScalar(Math.max(1,1.72/c.aspect))};orbit.update()}
 onresizeHandler()
 function onresizeHandler(){r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();reset()}
 window.onresize=onresizeHandler
@@ -17,23 +19,23 @@ $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docu
 s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture
 const light=new T.DirectionalLight(0xfff6e5,2);light.position.set(-.4,1,.3);light.castShadow=true
 Object.assign(light.shadow.camera,{left:-.7,right:.7,top:.7,bottom:-.7,near:.01,far:3})
-light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.0006;s.add(light)
-import {createIcons,Save,History,Undo2,Redo2,Maximize,Blocks,Palette,Inbox,Trash2,Layers,Cpu,Cylinder,Fan,BatteryFull,Link,Plus,Minus,Focus,Scan,LayoutGrid,Box,Columns2} from 'lucide'
-createIcons({icons:{Save,History,Undo2,Redo2,Maximize,Blocks,Palette,Inbox,Trash2,Layers,Cpu,Cylinder,Fan,BatteryFull,Link,Plus,Minus,Focus,Scan,LayoutGrid,Box,Columns2},attrs:{width:18,height:18,'stroke-width':1.75}})
+light.shadow.mapSize.set(768,768);light.shadow.normalBias=.0006;s.add(light);light.intensity=1.35;s.environmentIntensity=.32
+const amber=new T.PointLight(0xff9131,.045,.5);amber.position.set(0,.05,-.16);s.add(amber)
+const cool=new T.PointLight(0xfff2e0,.052,.52);cool.position.set(-.145,.14,-.009);s.add(cool)
+let pending=true,ws,game,frames=0,draws=0,last=0
+function invalidate(){pending=true}
+function changed(){pending=true;r.shadowMap.needsUpdate=true;ws?.dirty()}
+orbit.addEventListener('change',invalidate)
+T.DefaultLoadingManager.onLoad=changed
+
+import {createIcons,Save,History,Undo2,Redo2,Maximize,Blocks,Palette,Inbox,Trash2,Layers,Cpu,Cylinder,Fan,BatteryFull,Link,Plus,Minus,Focus,Scan,LayoutGrid,Box,Hand,ChevronUp,ChevronDown,ChevronLeft,ChevronRight,Search,Puzzle,RotateCcw} from 'lucide'
+createIcons({icons:{Save,History,Undo2,Redo2,Maximize,Blocks,Palette,Inbox,Trash2,Layers,Cpu,Cylinder,Fan,BatteryFull,Link,Plus,Minus,Focus,Scan,LayoutGrid,Box,Hand,ChevronUp,ChevronDown,ChevronLeft,ChevronRight,Search,Puzzle,RotateCcw},attrs:{width:18,height:18,'stroke-width':1.75}})
 for(const el of document.querySelectorAll('button[title]'))el.setAttribute('aria-label',el.title)
 for(const el of document.querySelectorAll('[data-color]'))el.style.setProperty('--chip',el.dataset.color)
 function texture(name){
  const t=new T.TextureLoader().load(import.meta.env.BASE_URL+name+'.webp')
  t.colorSpace=T.SRGBColorSpace;t.anisotropy=r.capabilities.getMaxAnisotropy();return t
 }
-const wood=texture('walnut')
-wood.wrapS=wood.wrapT=T.MirroredRepeatWrapping;wood.repeat.set(10,10);wood.offset.set(.5,.5)
-const table=new T.Mesh(new T.PlaneGeometry(10,10),new T.MeshStandardMaterial({map:wood,roughness:.77,bumpMap:wood,bumpScale:.00025}))
-table.rotation.x=-Math.PI/2;table.position.y=-.003;table.receiveShadow=true;s.add(table)
-const print=texture('mat')
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-const mat=new T.Mesh(new RoundedBoxGeometry(.42,.003,.297,3,.00145),Array.from({length:6},(_,i)=>new T.MeshStandardMaterial(i===2?{map:print,roughness:.86}:{color:0x073b30})))
-mat.position.y=-.0015;mat.receiveShadow=true;mat.castShadow=true;s.add(mat)
 function zoom(factor){
  const v=c.position.clone().sub(orbit.target);v.setLength(T.MathUtils.clamp(v.length()*factor,.09,2));c.position.copy(orbit.target).add(v);orbit.update()
 }
@@ -42,16 +44,13 @@ $('#top').onclick=()=>{orbit.target.set(0,0,0);c.position.set(0,Math.max(rootVis
 $('#bench').onclick=()=>{if(rootVisible())$('#reference').click();else reset()}
 
 
-s.background=new T.Color(0x17191b);s.fog=new T.FogExp2(0x17191b,.42)
+s.background=new T.Color(0x17191b);s.fog=new T.FogExp2(0x17191b,.14)
 const loader=new GLTFLoader(),read=n=>loader.loadAsync(import.meta.env.BASE_URL+n+'.glb')
 async function init(){
-const [model,t]=await Promise.all([read('studio'),read('tray')])
+const [model,t]=await Promise.all([read('studio05'),read('bench06')])
 const root=model.scene,box=new T.Box3().setFromObject(root),center=box.getCenter(new T.Vector3())
-root.position.sub(center);root.position.y=center.y-box.min.y+.001
-root.visible=false;s.add(root,t.scene);root.updateMatrixWorld(true);t.scene.position.set(.028,.006,-.18);t.scene.traverse(o=>{if(o.isMesh)o.material=new T.MeshStandardMaterial({color:0xd09000})});t.scene.visible=false
-const mixer=new T.AnimationMixer(t.scene),clip=mixer.clipAction(t.animations[0])
-clip.setLoop(T.LoopOnce,1);clip.clampWhenFinished=true
-$('#tray').onclick=()=>{t.scene.visible=!t.scene.visible;if(t.scene.visible)clip.reset().play()}
+root.position.sub(center);root.position.y=center.y-box.min.y+.003
+root.visible=false;s.add(root);root.updateMatrixWorld(true)
 const atlas=texture('atlas4k');atlas.flipY=false;atlas.wrapS=atlas.wrapT=T.RepeatWrapping
 const parts=[...document.querySelectorAll('[data-item]')]
 const meshes=[],samples=[],past=[],future=[]
@@ -64,21 +63,32 @@ root.traverse(o=>{
  }
  o.userData.base=o.material
 })
+game=puzzle({meshes,scene:s,commit,render:changed,notify:note})
 let mode='',timer,delay,drag,guide,target,selected
+ws=workshop({scene:s,camera:c,renderer:r,lab:t,notify:note,commit,mode:()=>mode,openPanel:setMode,render:changed})
 function note(v){$('#msg').hidden=false;$('#msg').textContent=v;clearTimeout(delay);delay=setTimeout(()=>$('#msg').hidden=true,2600)}
-function wake(){document.body.classList.remove('hide');clearTimeout(timer);timer=setTimeout(()=>{if(!mode&&!document.querySelector('button:hover'))document.body.classList.add('hide')},12000)}
+function wake(){document.body.classList.remove('hide');clearTimeout(timer);timer=setTimeout(()=>{if(!mode&&!game.visible&&!ws.active&&!document.querySelector('button:hover'))document.body.classList.add('hide')},12000)}
 for(const e of ['pointermove','pointerdown','keydown','focusin'])window.addEventListener(e,wake)
 function setMode(v){
+ $('#drawers').hidden=v!=='drawers';$('#tray').classList.toggle('active',v==='drawers')
+ const pan=v==='pan'
+ $('#pan').classList.toggle('active',pan)
+ $('#pan').setAttribute('aria-pressed',String(pan))
+ orbit.mouseButtons.LEFT=pan?T.MOUSE.PAN:T.MOUSE.ROTATE
+ orbit.touches.ONE=pan?T.TOUCH.PAN:T.TOUCH.ROTATE
+ r.domElement.style.cursor=pan?'grab':'default'
  mode=v
  for(const k of ['parts','paint'])$('#'+k).classList.toggle('active',v===k)
  $('#catalog').hidden=v!=='parts';$('#palette').hidden=v!=='paint';wake()
 }
-function view(model){
- root.visible=model;for(const a of samples)a.visible=!model
- document.body.classList.toggle('reference',model);selected=null;setMode('');reset()
+function view(model,build=false){
+ game.view(build);document.body.classList.toggle('building',build);changed()
+ root.visible=model;for(const a of samples)a.visible=!model&&!build
+ document.body.classList.toggle('reference',model);selected=null;setMode('');reset();update()
 }
-$('#reference').onclick=()=>view(true)
-$('#bench').onclick=()=>view(false)
+$('#build').onclick=()=>{view(false,true);if(!game.index)note('Arrastrá el grupo a la silueta verde o tocá Encajar');commit()}
+$('#reference').onclick=()=>{view(true);commit()}
+$('#bench').onclick=()=>{view(false);commit()}
 function eachMesh(obj,fn){obj.traverse(x=>{if(x.isMesh)fn(x)})}
 function sample(key,position){
  const src=root.getObjectByName(keys.find(n=>n.startsWith(key)))
@@ -152,13 +162,27 @@ function palette(o){
  })
 }
 for(const k of ['parts','paint'])$('#'+k).onclick=()=>{if(k==='paint')palette(selected);setMode(mode===k?'':k)}
+$('#pan').onclick=()=>setMode(mode==='pan'?'':'pan')
+const moveView=direction=>{
+ const [x,y]={left:[-1,0],right:[1,0],up:[0,1],down:[0,-1]}[direction]
+ const v=new T.Vector3(x,y,0).applyQuaternion(c.quaternion).multiplyScalar(c.position.distanceTo(orbit.target)*.058)
+ c.position.add(v);orbit.target.add(v);orbit.update();wake()
+}
+for(const el of document.querySelectorAll('[data-pan]'))el.onclick=()=>moveView(el.dataset.pan)
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||!/^Arrow(Left|Right|Up|Down)$/.test(e.key))return
+ e.preventDefault();moveView(e.key.slice(5).toLowerCase())
+})
 const key='dal.studio.04'
-const snapshot=()=>JSON.stringify({items:samples.map(a=>[a.userData.key,a.position.toArray(),a.children.map(o=>o.userData.finish||0)]),model:meshes.map(o=>o.userData.finish||0)})
+const snapshot=()=>JSON.stringify({workshop:ws.data(),progress:game.index,building:game.visible,items:samples.map(a=>[a.userData.key,a.position.toArray(),a.children.map(o=>o.userData.finish||0)]),model:meshes.map(o=>o.userData.finish||0)})
 let current=snapshot()
 function update(){
+ $('#progressName').textContent=game.visible?'Armado':'Colección'
+ $('#bar').max=parts.length
  const types=new Set(samples.map(a=>a.userData.key))
  $('#counter').textContent=types.size+' / '+parts.length
  $('#bar').value=types.size
+ if(game.visible)game.show()
  for(const btn of parts)btn.classList.toggle('used',types.has(btn.dataset.item))
  $('#back').disabled=!past.length;$('#forward').disabled=!future.length
 }
@@ -168,6 +192,7 @@ function save(manual=false){
  }catch{$('#status').textContent='Sin guardar';note('No se pudo guardar en este navegador')}
 }
 function commit(){
+ changed()
  const next=snapshot()
  if(next===current)return
  past.push(current);if(past.length>60)past.shift();future.length=0
@@ -180,7 +205,7 @@ function empty(){
 function restore(data){
  const state=JSON.parse(data);empty()
  for(const [k,p,ids] of state.items){const a=sample(k,p);a.visible=!root.visible;a.children.forEach((o,i)=>finish(o,ids[i]))}
- meshes.forEach((o,i)=>finish(o,state.model[i]));update()
+ meshes.forEach((o,i)=>finish(o,state.model[i]));ws.restore(state.workshop);game.restore(state.progress);view(false,!!state.building)
 }
 function history(from,to){if(!from.length)return;to.push(current);current=from.pop();restore(current);save()}
 $('#back').onclick=()=>history(past,future)
@@ -188,9 +213,9 @@ $('#forward').onclick=()=>history(future,past)
 $('#save').onclick=()=>save(true)
 $('#load').onclick=()=>{
  try{const data=localStorage.getItem(key+'.manual');if(!data)return note('Todavía no hay guardado manual')
- restore(data);view(false);commit();note('Punto de guardado recuperado')}catch{note('No se pudo abrir el guardado')}
+ restore(data);commit();note('Punto de guardado recuperado')}catch{note('No se pudo abrir el guardado')}
 }
-$('#clear').onclick=()=>{if(samples.length&&confirm('¿Vaciar la mesa? Podés deshacer esta acción.')){empty();view(false);commit()}}
+$('#clear').onclick=()=>{if(game.visible){$('#replay').click();return}if(samples.length&&confirm('¿Vaciar la mesa? Podés deshacer esta acción.')){empty();view(false);commit()}}
 for(const button of parts)button.onclick=()=>{
  if(root.visible)view(false)
  const a=sample(button.dataset.item);selected=a.children[0];setMode('');commit()
@@ -214,8 +239,11 @@ function aim(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/inne
 const canvas=r.domElement
 canvas.addEventListener('pointerdown',e=>{
 
-if(!aim(e))return
-const o=ray.intersectObjects(root.visible?meshes:samples,!root.visible)[0]?.object
+if(mode==='pan'||e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey||!aim(e))return
+if(mode==='drawers')setMode('')
+ if(mode!=='paint'&&!ws.lensHit(ray)&&game.begin(ray)){canvas.setPointerCapture(e.pointerId);e.stopImmediatePropagation();return}
+ const o=ray.intersectObjects(root.visible?meshes:game.visible?[]:samples,!root.visible)[0]?.object
+ if(mode!=='paint'&&ws.begin(ray,e,o)){canvas.setPointerCapture(e.pointerId);e.stopImmediatePropagation();return}
 if(!o)return
 if(mode==='paint')palette(o)
 else if(!root.visible){
@@ -223,23 +251,38 @@ else if(!root.visible){
 }else return
 e.stopImmediatePropagation()
 },true)
-canvas.addEventListener('pointermove',e=>{if(drag&&aim(e)){
+canvas.addEventListener('pointermove',e=>{
+ if((game.busy||ws.busy)&&aim(e)){if(game.busy)game.move(ray);else ws.move(ray,e);ws.dirty();invalidate();return}
+ if(drag&&aim(e)){changed()
  drag.position.copy(point).add(offset)
  guide.visible=drag.position.distanceTo(target)<.115
  guide.material.color.set(drag.position.distanceTo(target)<.045?0x4dffd1:0xffc800)
 }})
 for(const e of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(e,()=>{
+ if(game.busy)game.end();if(ws.busy)ws.end();changed()
  if(drag&&e==='pointerup'&&drag.position.distanceTo(target)<.045)drag.position.copy(target)
  if(drag){if(e==="pointerup")commit();else restore(current)}
  removeGuide();drag=null
 })
-let last=0;r.setAnimationLoop(time=>{mixer.update((time-last)/1000);last=time;r.render(s,c)})
+r.info.autoReset=false
+let times=[]
+r.setAnimationLoop(time=>{
+ if(!pending)return
+ pending=false;r.info.reset()
+ ws.capture();r.render(s,c);frames++;draws=r.info.render.calls
+ if(time-last<400)times.push(time-last);last=time
+ if(times.length>60)times.shift()
+})
+if(location.search.includes('metrics'))window.labStats=()=>({frames,draws,triangles:r.info.render.triangles,ms:times.length?times.reduce((a,b)=>a+b,0)/times.length:null,resources:r.info.memory})
+changed()
 
 $('#msg').hidden=true;wake();update()
 try{const saved=localStorage.getItem(key);if(saved){restore(saved);current=saved;$('#status').textContent='Guardado'}}catch{note('No se pudo abrir la partida local')}
 
 }
 init().catch(e=>{$('#msg').textContent='Error al abrir el taller';console.error(e)})
+
+
 
 
 
