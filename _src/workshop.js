@@ -5,6 +5,7 @@ const $=q=>document.querySelector(q),V=T.Vector3
 export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,openPanel,render,cool,targets,invalidate}){
  const room=lab.scene;room.scale.setScalar(.01);s.add(room);room.updateMatrixWorld(true)
  const u=upgrade(room,s,cool,flag=>flag===false?invalidate():render(),notify)
+ const kit=u.kit
  const tools=[],drawers=[],home=new Map(),placed=new Set(),opened=new Set()
  let swivel,head,glass,active=false,mag=2,held=null,anchor,dirty=true
  const pos=new V(0,.116,.022),focus=new V(),floor=new T.Plane(new V(0,1,0),0)
@@ -67,7 +68,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
    o.position.copy(target).addScaledVector(new V(target.x>0?-.82:.82,.1,-.56),.01);o.position.y=.003
    o.updateMatrixWorld(true);dirty=true;render();return
   }
-  const b=new T.Box3().setFromObject(o),mid=b.getCenter(new V())
+  const b=new T.Box3().setFromObject(o,true),mid=b.getCenter(new V())
   o.position.add(new V(target.x-mid.x,.002-b.min.y,target.z-mid.z))
   o.updateMatrixWorld(true);dirty=true;render()
  }
@@ -147,10 +148,13 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
  function releaseIron(){
   hint=''
   if(zone==='socket'){putBack(iron);hint='En soporte'}
-  else if(zone==='clean'){practice.dirt=0;hint='Punta limpia';putBack(iron)}
+  else if(zone==='flux'){kit.state.coated=true;hint='Flux en la punta';putBack(iron)}
+  else if(zone==='clean'){kit.state.coated=false;practice.dirt=0;hint='Punta limpia';putBack(iron)}
   else if(contact){
    const p=contact.point,near=o=>placed.has(o)&&world(o).distanceTo(p)<.095
    if(!u.settings().heat)hint='Soldador apagado'
+   else if(u.level<.5)hint='Calentando…'
+   else if(!kit.state.feed)hint='Tocá el rollo para sacar estaño'
    else if(!near(tin))hint='Falta estaño cerca'
    else if(!['FC','ESC','VTX'].includes(contact.object?.parent?.userData.key))hint='Elegí una placa de práctica'
    else if(practice.dirt>=.95)hint='Limpiá la punta'
@@ -158,29 +162,45 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
    else{
     const owner=contact.object.parent
     practice.joints.push([...owner.worldToLocal(p.clone()).toArray(),targets().indexOf(owner),owner.userData.key]);hint='Punto simulado'
-    if(near(flux))u.plume(p)
+    if(kit.state.coated){u.plume(p);kit.state.coated=false}
     practice.dirt=Math.min(1,practice.dirt+.25)
    }
    putBack(iron)
   }
   zone='';drawPractice();notify(hint||'Soldador en la mesa')
  }
- for(const [id,sign] of [['leftLamp',-1],['rightLamp',1]])$('#'+id).onclick=()=>{u.rotate(sign*Math.PI/8);commit()}
- function arrows(){
-  const p=world(u.head).project(c),el=$('#lampArrows')
-  el.hidden=p.z>1||Math.abs(p.x)>.94||Math.abs(p.y)>.95
-  el.style.left=(1+p.x)*50+'%';el.style.top='calc('+((1-p.y)*50)+'% - 32px)'
+ const tooltip=$('#toolHint')
+ function hover(ray,e){
+  tooltip.hidden=true
+  if(e.buttons||held)return
+  ray.layers.enable(2)
+  const h=ray.intersectObjects([room,...placed],true).find(x=>!parent(x.object,o=>!o.visible))
+  const text=h&&parent(h.object,o=>o.userData.tip)?.userData.tip
+  if(!text)return
+  tooltip.hidden=false;tooltip.textContent=text
+  tooltip.style.left=Math.max(6,Math.min(innerWidth-tooltip.offsetWidth-10,e.clientX+14))+'px'
+  tooltip.style.top=Math.max(5,e.clientY-44)+'px'
  }
+ let lastRay
  function parent(o,f){while(o){if(f(o))return o;o=o.parent}}
  function begin(ray,e,other){
   ray.layers.enable(2);const hits=ray.intersectObjects([room,head,disk,...placed],true)
   const hit=hits.find(h=>!parent(h.object,o=>!o.visible))
   if(!hit)return false
   if(other&&hit.distance>ray.intersectObject(other,false)[0]?.distance)return false
+  tooltip.hidden=true
   let o=hit.object
+  const bit=parent(o,x=>x.userData.bit!==undefined)
+  if(bit&&bit.parent.name!=='Mango_universal'){
+   kit.select(bit.userData.bit);u.sound(1020,.055);notify(bit.userData.tip+' · montada');render();commit();return true
+  }
+  if(parent(o,x=>x===kit.rocker)){
+   kit.state.lamp=!kit.state.lamp;u.rotate(0);u.sound(210,.049);commit();return true
+  }
   if(u.turn(o)){hint='';risk();info();commit();return true}
   if(parent(o,x=>x===u.fan)){u.toggle();return true}
-  if(parent(o,x=>x===u.head)){held=u.head;anchor=world(held).sub(hit.point)}
+  if(parent(o,x=>x===kit.lever)){held=kit.lever;anchor=u.settings().angle}
+  else if(parent(o,x=>x===u.head)){held=u.head;anchor=world(held).sub(hit.point)}
   else if(parent(o,x=>x===head||x===disk)){
    if(!active){setLens(true);return true}
    held=head;anchor=pos.clone().sub(hit.point)
@@ -190,7 +210,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
    if(!tool)return false
    u.sound(620);held=tool
    if(tool===iron){clearTimeout(timeout);hint='Esponja · soporte · pieza';info()}
-   const b=new T.Box3().setFromObject(tool)
+   const b=new T.Box3().setFromObject(tool,true)
    anchor=held===iron?new V():b.getCenter(new V()).sub(hit.point)
   }
   start.set(e.clientX,e.clientY);moved=false;return true
@@ -199,24 +219,31 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
  function move(ray,e){
   if(!held)return false
   if(!moved&&start.distanceTo(new T.Vector2(e.clientX,e.clientY))<4)return true
-  moved=true
+  moved=true;lastRay=ray
+  if(held===kit.lever){u.rotate(anchor+(e.clientX-start.x)*.018+(e.clientY-start.y)*.01-u.settings().angle);return true}
   floor.constant=held===head?-pos.y:held===u.head?-.16:0
   if(!ray.ray.intersectPlane(floor,focus))return true
+  if(held===u.head){
+   const base=new V(-.477,.16,-.14)
+   focus.add(anchor).sub(base).clampLength(.10,.59).add(base)
+   u.light(focus.multiplyScalar(100));return true
+  }
   focus.add(anchor);focus.x=T.MathUtils.clamp(focus.x,-.28,.28);focus.z=T.MathUtils.clamp(focus.z,-.235,.158)
   if(held===head){pos.x=focus.x;pos.z=focus.z;arm()}
-  else if(held===u.head)u.light(new V(focus.x*100,16,focus.z*100))
+  
   else {
    let hit=ray.intersectObjects(targets(),true)[0]
    if(held===iron){
-    zone=ray.ray.distanceToPoint(world(sponge))<.026?'clean':ray.ray.distanceToPoint(world(socket))<.04?'socket':''
-    if(zone){hit={point:world(zone==='clean'?sponge:socket)};contact=null}
-    hint=zone==='clean'?'Soltá para limpiar':zone==='socket'?'Soltá para guardar':hit?'Contacto':'Esponja · soporte · pieza'
+    zone=kit.state.open&&ray.ray.distanceToPoint(world(kit.flux))<.022?'flux':ray.ray.distanceToPoint(world(sponge))<.026?'clean':ray.ray.distanceToPoint(world(socket))<.04?'socket':''
+    if(zone){hit={point:world(zone==='flux'?kit.flux:zone==='clean'?sponge:socket)};contact=null}
+    hint=zone==='flux'?'Soltá para tomar flux':zone==='clean'?'Soltá para limpiar':zone==='socket'?'Soltá para guardar':hit?'Contacto':'Esponja · soporte · pieza'
     info()
    }
    if(contact&&ray.ray.distanceToPoint(contact.point)<.012&&(!hit||hit.point.distanceTo(contact.point)>.009))hit=contact
    contact=hit
-   if(!placed.has(held)){s.attach(held);placed.add(held)}
-   if(!u.pose(held,hit)){held.quaternion.copy(home.get(held).parent.getWorldQuaternion(new T.Quaternion())).multiply(home.get(held).q);place(held,focus)}
+   if(!placed.has(held)){s.attach(held);placed.add(held);if(held===iron)u.effects()}
+   if(held===kit.cutter){held.quaternion.identity();held.position.set(focus.x-anchor.x,.007,focus.z-anchor.z+.055);render()}
+   else if(!u.pose(held,hit)){held.quaternion.copy(home.get(held).parent.getWorldQuaternion(new T.Quaternion())).multiply(home.get(held).q);place(held,focus)}
    else render()
   }
   return true
@@ -225,14 +252,32 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
   if(!held)return
   const wasIron=held===iron
   if(wasIron&&moved)releaseIron()
-  contact=null;if(held===u.head&&!moved)u.rotate(Math.PI/6);u.sound(325);if(held!==u.head&&held!==head&&!moved){
+  contact=null
+  if(held===kit.lever&&!moved)u.rotate(Math.PI/6)
+  if(moved&&held===kit.cutter&&kit.cut(lastRay,placed)){held.position.x+=.044;held.position.y=.0065}
+  else if(moved&&!wasIron&&held!==u.head&&held!==head&&held!==kit.lever){
+   const index=kit.trays.findIndex(t=>lastRay.ray.distanceToPoint(world(t))<.041)
+   const scrap=kit.scraps.indexOf(held)
+   if(index>=0&&(index!==2||scrap>=0)){
+    const tray=kit.trays[index],p=world(tray)
+    const count=[...placed].filter(o=>o!==held&&world(o).distanceTo(p)<.05).length
+    const size=new T.Box3().setFromObject(held).getSize(new V())
+    if(size.x<.092&&size.z<.052){
+     p.x+=((count%3)-1)*.026;p.z+=count%6<3?-.01:.01
+     place(held,p);held.position.y+=.002+Math.floor(count/6)*.004
+     if(index===2)notify('Recorte descartado')
+    }
+   }
+  }
+  if(held!==u.head&&held!==kit.lever&&held!==head&&!moved&&!kit.tap(held)){
+   u.sound(325);
    if(placed.has(held))putBack(held)
    else{place(held,new V(-.15+(placed.size%5)*.07,0,.092));notify('Arrastrá para mover · Tocá para devolver')}
   }
-  held=null;if(wasIron){if(!moved)hint='';risk();info()}refresh();commit()
+  held=null;if(wasIron){if(!moved)hint='';risk();info();u.effects()}refresh();commit()
  }
  function capture(){
-  sync();arrows();info()
+  sync();kit.update();info()
   for(const m of marks){
    const pin=m.userData.pin;if(!pin)continue
    const owner=targets()[pin[3]]
@@ -248,23 +293,25 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
   hidden.forEach(o=>o.visible=true)
 
  }
- function data(){return {practice,controls:u.settings(),light:u.head.position.toArray(),open:[...opened].map(o=>o.name),taken:[...placed].map(o=>[o.name,o.position.toArray(),o.quaternion.toArray()]),lens:[active,mag,...pos.toArray()]}}
+ function data(){return {practice,precision:kit.data(),controls:u.settings(),light:u.head.position.toArray(),open:[...opened].map(o=>o.name),taken:[...placed].map(o=>[o.name,o.position.toArray(),o.quaternion.toArray()]),lens:[active,mag,...pos.toArray()]}}
  function restore(state={}){
   cancelAnimationFrame(slideId);held=null;for(const o of placed)putBack(o);opened.clear()
   for(const d of drawers)if(state.open?.includes(d.name))opened.add(d)
   refresh();room.updateMatrixWorld(true)
-  clearTimeout(timeout);hint="";practice=state.practice||{points:100,dirt:0,burns:[],joints:[]};drawPractice();contact=null;u.apply(state.controls);u.light(state.light?new V(...state.light):u.origin)
+  clearTimeout(timeout);hint="";practice=state.practice||{points:100,dirt:0,burns:[],joints:[]};drawPractice();contact=null;kit.restore(state.precision);u.apply(state.controls);u.light(state.light?new V(...state.light):u.origin)
   for(const [name,p,q] of state.taken||[]){const o=tools.find(a=>a.name===name);if(o){s.attach(o);o.position.fromArray(p);if(q)o.quaternion.fromArray(q);placed.add(o)}}
   const [on,z,...v]=state.lens||[false,2,0,.116,.022];active=on;mag=z;pos.fromArray(v);arm();refresh();info()
+  if(placed.has(iron))u.effects()
   if(placed.has(iron)&&!practice.burns.some(a=>new V(...a).distanceTo(iron.localToWorld(new V(0,-1,0)))<.006))risk()
  }
  refresh()
  function lensHit(ray){return active&&ray.intersectObjects([head,disk],true).length>0}
- return {tidy(){
+ return {hover,tidy(){
   const state=data()
-  state.open=[];state.taken=[];state.controls.heat=0;state.controls.angle=0
+  state.open=[];state.taken=[];delete state.precision;state.controls.heat=0;state.controls.angle=0
   state.practice.burns=[];delete state.light;delete state.lens
   restore(state)
  },clearJoints(){practice.joints=[];drawPractice()},begin,move,end,capture,lensHit,data,restore,dirty:()=>dirty=true,get busy(){return !!held},get active(){return active},tools,drawers,head}
 }
+
 

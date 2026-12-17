@@ -1,3 +1,4 @@
+import {precision} from './precision.js'
 import {EXRLoader} from 'three/addons/loaders/EXRLoader.js'
 import * as T from 'three'
 export function upgrade(room,scene,cool,render,notify){
@@ -27,9 +28,9 @@ export function upgrade(room,scene,cool,render,notify){
   scene.background=map;scene.backgroundIntensity=.64;scene.backgroundBlurriness=.11;render()
  })
  const floor=mat(0x54504b,.06,.79)
- const tile=new T.InstancedMesh(new T.BoxGeometry(.598,.02,.598),floor,400)
+ const tile=new T.InstancedMesh(new T.PlaneGeometry(.598,.598).rotateX(-Math.PI/2),floor,400)
  for(let i=0;i<400;i++){
-  tile.setMatrixAt(i,new T.Matrix4().makeTranslation((i%20-9.5)*.6,-.77,(Math.floor(i/20)-9.5)*.6))
+  tile.setMatrixAt(i,new T.Matrix4().makeTranslation((i%20-9.5)*.6,-.76,(Math.floor(i/20)-9.5)*.6))
   tile.setColorAt(i,new T.Color().setScalar(.78+.19*Math.sin(i*23)))
  }
  tile.receiveShadow=true;scene.add(tile)
@@ -45,6 +46,17 @@ export function upgrade(room,scene,cool,render,notify){
  get('Flux').position.set(-25,0,-28.5)
  top.scale.z*=75/57;top.position.z=-18
  pad.rotation.y=Math.PI/2;pad.position.set(-14.85,.085,-3.5)
+ const outline=new T.Shape()
+ outline.moveTo(-20.35,-14.85)
+ for(let i=0;i<4;i++){
+  const a=(i-1)*Math.PI/2,b=i*Math.PI/2
+  outline.absarc(i===0||i===1?20.35:-20.35,i===0||i===3?-14.2:14.2,.65,a,b,false)
+ }
+ const sheet=new T.ExtrudeGeometry(outline,{depth:.11,bevelSegments:1,bevelSize:.026,bevelThickness:.03,curveSegments:3})
+ sheet.rotateX(-Math.PI/2);sheet.translate(0,-.055,0)
+ const attr=sheet.attributes.position
+ for(let i=0;i<attr.count;i++)sheet.attributes.uv.setXY(i,attr.getX(i)/42+.5,attr.getZ(i)/29.7+.5)
+ pad.geometry=sheet
  const right=pad.clone();right.position.x=14.85;room.add(right)
  for(const x of [-51,51])for(const z of [-50,14]){
   box(room,black,4.4,71,4.4,x,-39,z);box(room,caseM,5,1.5,5,x,-75.25,z)
@@ -68,13 +80,6 @@ export function upgrade(room,scene,cool,render,notify){
  const nodes=[];room.traverse(o=>{if(o.userData.interaction==='grab')nodes.push(o)})
  let k=0
  for(const o of nodes){
-  if(o.name.startsWith('Punta_')){
-   o.clear();const i=Number(o.name.slice(6))
-   cyl(o,steel,.39,.39,1,.5,6);cyl(o,steel,.195,.39,.32,1.16,6)
-   if(i%3===0)box(o,black,.39,.53,.105,0,1.585)
-   else if(i%3===1)cyl(o,black,.19,.19,.56,1.6,6)
-   else plate(o,black,[[-.06,.2],[.06,.2],[.06,.06],[.2,.06],[.2,-.06],[.06,-.06],[.06,-.2],[-.06,-.2],[-.06,-.06],[-.2,-.06],[-.2,.06],[-.06,.06]],.47).position.set(0,1.58,0),o.children.at(-1).rotation.x=Math.PI/2
-  }
   if(o.name.startsWith('Llave')){
    o.clear();const l=6.8+(k++%4)*.83
    plate(o,steel,[[-.35,.82],[-.8,.36],[-.87,-.28],[-.34,-1.14],[-.34,-l],[ -1.1,-l-.63],[-1.22,-l-1.53],[-.86,-l-2.12],[-.56,-l-1.03],[.1,-l-.84],[.62,-l-1.13],[.4,-l-2.31],[1.12,-l-1.82],[1.25,-l-.95],[.34,-l],[.34,-1.14],[.87,-.28],[.8,.36],[.35,.82]],.32,.52)
@@ -124,14 +129,24 @@ export function upgrade(room,scene,cool,render,notify){
  mesh(meter,new T.PlaneGeometry(5.48,2.57),lcd,0,2.91,-3.81).rotation.x=-Math.PI/2
  const head=get('lamp_head'),origin=head.position.clone()
  for(const n of ['Brazo005','Brazo007','Alimentación'])get(n)?.removeFromParent()
- const bars=[-1,1].map(()=>cyl(room,black,.26,.26,1,0,10))
+ for(const n of ['Brazo004','Brazo006'])get(n)?.removeFromParent()
+ const bars=Array.from({length:4},()=>cyl(room,black,.265,.265,1,9,10))
+ const hinge=get('Bisagra002'),pin=get('Pivote002'),base=new V(-47.7,2,-14)
  function light(p){
-  head.position.copy(p);get('Bisagra003')?.position.copy(p)
-  const a=new V(-49,21,-10),v=p.clone().sub(a)
-  bars.forEach((b,i)=>{b.position.lerpVectors(a,p,.5);b.position.y+=i-.5;b.scale.y=v.length();b.quaternion.setFromUnitVectors(new V(0,1,0),v.clone().normalize())})
-  get('Pivote003')?.position.copy(p).add(new V(0,0,.88));aimLamp()
+  const axis=p.clone().sub(base),length=axis.length()
+  axis.normalize()
+  const lift=new V(0,1,0).addScaledVector(axis,-axis.y)
+  if(lift.lengthSq()<.0001)lift.set(-1,0,0)
+  const knee=base.clone().lerp(p,.5).addScaledVector(lift.normalize(),Math.sqrt(Math.max(0,30.6**2-length**2/4)))
+  hinge.position.copy(knee);pin.position.copy(knee);pin.position.z+=.88
+  head.position.copy(p);get('Bisagra003').position.copy(p)
+  bars.forEach((b,i)=>{
+   const a=i<2?base:knee,d=i<2?knee:p
+   b.position.lerpVectors(a,d,.5);b.position.z+=i%2-.5
+   b.scale.y=a.distanceTo(d);b.quaternion.setFromUnitVectors(new V(0,1,0),d.clone().sub(a).normalize())
+  })
+  get('Pivote003').position.copy(p).add(new V(0,0,.88));aimLamp()
  }
-
  const fan=get('Extractor_4_pulgadas'),flat=get('Cooler_4_in')
  flat.removeFromParent()
  const rotor=group(fan,'Aspas',null,0,0,1.71)
@@ -158,13 +173,15 @@ export function upgrade(room,scene,cool,render,notify){
  box(knob,red,.17,1,.12,0,.9,.2)
  const screen=label('SLEEP','#08171d','#96f7ef')
  mesh(station,new T.PlaneGeometry(6.46,2.6),screen,-1.74,5.39,5.85)
+ const kit=precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,black,red,gold,caseM,rubber,driver,cutter,flux,meter,dial,head,render,sound,notify,lcd})
  const original=head.quaternion.clone()
- let heat=0,angle=0,mode=0,fxTimer
+ let heat=0,angle=0,mode=0,fxTimer,level=0,lastTemp=performance.now(),lastReadout=''
  function aimLamp(){
   head.quaternion.copy(original).premultiply(new T.Quaternion().setFromAxisAngle(new V(0,1,0),angle))
   cool.position.copy(new V(.042,-.04,.058).applyAxisAngle(new V(0,1,0),angle)).addScaledVector(head.position,.01)
   beam.position.copy(cool.position)
   beam.target.position.copy(new V(.094,-.13,.136).applyAxisAngle(new V(0,1,0),angle)).addScaledVector(head.position,.01)
+  beam.visible=cool.visible=kit.state.lamp;kit.power()
   cool.intensity=.012
   render()
  }
@@ -184,35 +201,40 @@ export function upgrade(room,scene,cool,render,notify){
  const smoke=Array.from({length:32},()=>{const o=add(scene,new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false})));o.visible=false;return o})
  function animate(){
   if(document.hidden)return
-  const t=performance.now()/1000
+  const now=performance.now(),t=now/1000
+  const dt=Math.min(1,(now-lastTemp)/1000);lastTemp=now
+  level+=Math.sign(heat-level)*Math.min(Math.abs(heat-level),dt*(heat>level?1.25:.68))
+  const text=level===0&&!heat?'SLEEP':(heat?'L'+heat:'OFF')+' '+Math.round(level*20)+'%'
+  if(text!==lastReadout){screen.print(text);lastReadout=text}
+  if(!timer&&level===heat&&(!heat||iron.parent!==scene)&&performance.now()>=burst)clearInterval(fxTimer)
   if(timer)rotor.rotation.z=(t*3.6)%(Math.PI*2)
   foliage.forEach(([o,a],i)=>o.rotation.z=a+(timer?.075*Math.sin(t*4+i*.53):0))
   const tip=iron.localToWorld(new V(0,-1,0)),vent=fan.localToWorld(new V(0,0,2))
   smoke.forEach((o,i)=>{
-   o.visible=heat>0&&(iron.parent===scene||performance.now()<burst);if(!o.visible)return
+   o.visible=level>.2&&(iron.parent===scene||performance.now()<burst);if(!o.visible)return
    const f=(i/32+t*.55)%1,white=performance.now()<burst
    o.position.copy(white?originSmoke:tip)
    if(timer)o.position.lerp(vent,f**1.45)
    o.position.y+=timer?.042*Math.sin(f*Math.PI):f*.19
    o.position.x+=.003*f*Math.sin(10*f+t*3)
-   o.scale.setScalar(.003+.014*f);o.material.opacity=Math.sin(Math.PI*f)**.65*(white?.49:.052)
+   o.scale.setScalar(.003+.014*f);o.material.opacity=Math.sin(Math.PI*f)**.65*(white?.48:.012*level)
   })
   render(false)
  }
  function effects(){
   clearInterval(fxTimer);animate()
-  if(timer||heat)fxTimer=setInterval(animate,40)
+  if(timer||level!==heat||(heat&&iron.parent===scene)||performance.now()<burst)fxTimer=setInterval(animate,40)
  }
  function settings(){return {heat,angle,mode}}
  function apply(state={}){
   heat=state.heat||0;angle=state.angle||0;mode=state.mode||0
-  knob.rotation.z=-heat*1.18;screen.print(['SLEEP','ON  I','ON II'][heat])
+  knob.rotation.z=-heat*.91;lastTemp=performance.now()
   dial.rotation.y=-.67+mode*1.2;lcd.print(['SIM —','ALT mm','CONTACT'][mode])
   aimLamp();effects()
  }
  function turn(o){
-  if(o===selector||o===dial||o.parent===knob){
-   if(o.parent===knob)heat=(heat+1)%3
+  if(o===selector||o===dial||o.parent===dial||o.parent===knob){
+   if(o.parent===knob)heat=(heat+1)%6
    else mode=(mode+1)%3
    apply(settings());sound(270,.038);return true
   }
@@ -262,6 +284,11 @@ export function upgrade(room,scene,cool,render,notify){
  document.querySelector('#mute').onclick=e=>{muted=!muted;sound();motor();e.currentTarget.textContent=muted?'Activar audio':'Silenciar'}
  let last
  function pose(o,hit){
+  if(kit.probe(o,hit)){
+   const both=kit.probes.every(p=>p.parent===scene)
+   lcd.print(mode===2?(both?'2 / 2':'1 / 2'):mode?'SIM '+Math.round(hit.point.y*1000)+'mm':'SIM —')
+   return true
+  }
   if(o!==meter&&o!==driver&&o.name!=='iron')return false
   if(o===meter){
    const state=hit?.object||null
@@ -274,7 +301,7 @@ export function upgrade(room,scene,cool,render,notify){
    const v=new V(hit.point.x>0?.52:-.52,1,o===driver?.24:.6).normalize()
    if(hit.face){const normal=hit.face.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(hit.object.matrixWorld));if(normal.y>=0)v.lerp(normal,.45).normalize()}
    o.quaternion.setFromUnitVectors(new V(0,o===driver?-1:1,0),v)
-   o.position.copy(hit.point).addScaledVector(v,o===driver?.1178:.01)
+   o.position.copy(hit.point).addScaledVector(v,o===driver?(kit.state.bit<0?.1178:.1285):.01)
   }
   return true
  }
@@ -286,6 +313,7 @@ export function upgrade(room,scene,cool,render,notify){
   for(let i=0;i<uv.count;i++){lo=Math.min(lo,uv.getY(i));hi=Math.max(hi,uv.getY(i))}
   if(lo<0||hi>1)for(let i=0;i<uv.count;i++)uv.setY(i,(uv.getY(i)-lo)/Math.max(.0001,hi-lo))
  })
- return {plume,stain,head,light,origin,fan,toggle,turn,rotate,apply,settings,slide,pose,sound}
+ return {kit,effects,get level(){return level},plume,stain,head,light,origin,fan,toggle,turn,rotate,apply,settings,slide,pose,sound}
 }
+
 

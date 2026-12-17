@@ -269,6 +269,7 @@ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),point=new 
 function aim(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},c);return ray.ray.intersectPlane(plane,point)}
 $('#screenView').onclick=()=>{orbit.target.set(0,.365,-.45);c.position.set(0,.36,.32);orbit.update()}
 const canvas=r.domElement
+canvas.addEventListener('pointerleave',()=>$('#toolHint').hidden=true)
 canvas.addEventListener('pointerdown',e=>{
 
 if(e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey||!aim(e))return
@@ -284,6 +285,7 @@ else if(!root.visible){
 e.stopImmediatePropagation()
 },true)
 canvas.addEventListener('pointermove',e=>{
+ if(!e.buttons&&!drag&&!ws.busy&&aim(e))ws.hover(ray,e)
  if((game.busy||ws.busy)&&aim(e)){if(game.busy)game.move(ray);else ws.move(ray,e);ws.dirty();invalidate();return}
  if(drag&&aim(e)){changed()
  drag.position.copy(point).add(offset)
@@ -312,6 +314,7 @@ try{const saved=localStorage.getItem(key);if(saved){restore(saved);current=saved
 
 }
 init().catch(e=>{$('#msg').textContent='Error al abrir el taller';console.error(e)})
+
 
 
 

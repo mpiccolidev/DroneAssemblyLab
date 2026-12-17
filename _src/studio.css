@@ -72,3 +72,6 @@ body.building #clear,#replay{display:none}
 @media(max-width:700px){#guide{top:23%;right:12px;width:165px;font-size:12px}#buildInfo{max-width:47vw;white-space:normal;left:5px}#practice,body.building #practice{right:5px;max-width:47vw;font-size:11px}#step{font-size:11px}nav button{min-width:30px;width:30px}}
 @media(max-height:550px){nav{display:grid;grid-template-columns:1fr 1fr}nav hr{display:none}#guide{top:60px;right:76px}}
 
+
+#toolHint{position:fixed;z-index:5;pointer-events:none;padding:6px 9px;color:#def1eb;background:#101619ed;border-radius:7px;font-size:12px;max-width:245px;border:1px solid #ffffff26}
+
