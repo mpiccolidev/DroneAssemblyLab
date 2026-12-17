@@ -25,19 +25,12 @@ export function upgrade(room,scene,cool,render,notify){
  new EXRLoader().load('./aerodynamics_workshop_2k.exr',map=>{
   map.mapping=T.EquirectangularReflectionMapping
   scene.environment=map;scene.environmentIntensity=.65
-  scene.background=map;scene.backgroundIntensity=.64;scene.backgroundBlurriness=.11;render()
+  render()
  })
- const floor=mat(0x54504b,.06,.79)
- const tile=new T.InstancedMesh(new T.PlaneGeometry(.598,.598).rotateX(-Math.PI/2),floor,400)
- for(let i=0;i<400;i++){
-  tile.setMatrixAt(i,new T.Matrix4().makeTranslation((i%20-9.5)*.6,-.76,(Math.floor(i/20)-9.5)*.6))
-  tile.setColorAt(i,new T.Color().setScalar(.78+.19*Math.sin(i*23)))
- }
- tile.receiveShadow=true;scene.add(tile)
- box(scene,black,12,.01,12,0,-.787,0)
- get('Miniatura_de_exposición')?.removeFromParent()
+  get('Miniatura_de_exposición')?.removeFromParent()
  const top=get('Tapa_de_nogal'),pad=get('A3')
  for(const o of [...room.children]){
+  if(o.name==='Panel'||o.name==='Patrón_único'){o.position.y=31.86;if(o.name==='Panel')o.scale.y*=1.18;else o.scale.z*=1.18}
   if(o===top||o===pad)continue
   if(/^(Estante|Canal|Soporte$|Soporte00|Panel|Patrón|Carcasa|Guía|drawer_|Gancho|Llave|Cargador|Extractor|Maceta|Luz_difusa)/.test(o.name))o.position.z-=18
   else if(!/^(Tope|Remache|Cruz)/.test(o.name))o.position.x+=Math.sign(o.position.x)*10

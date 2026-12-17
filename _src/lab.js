@@ -1,3 +1,4 @@
+import {furnish} from './interior.js'
 import {workshop} from './workshop.js'
 import {puzzle} from './puzzle.js'
 import * as T from 'three'
@@ -10,9 +11,21 @@ r.setPixelRatio(Math.min(devicePixelRatio,1.4,Math.sqrt(1700000/(innerWidth*inne
 r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;r.shadowMap.type=T.PCFShadowMap
 const orbit=new OrbitControls(c,r.domElement)
 orbit.maxAzimuthAngle=1.68;orbit.minAzimuthAngle=-1.68;orbit.maxPolarAngle=1.54;orbit.minDistance=.09;orbit.maxDistance=3.5
-function rootVisible(){return document.body.classList.contains('reference')} function reset(){orbit.target.set(0,rootVisible()?.07:0,rootVisible()?-.085:0);if(rootVisible())c.position.set(.18,.87,.73).multiplyScalar(Math.max(1,1.25/c.aspect)).add(new T.Vector3(0,0,-.085));else {orbit.target.set(0,.092,-.092);c.position.set(0,.68,.72).multiplyScalar(Math.max(1,1.72/c.aspect))};orbit.update()}
+let wide=false
+function frameRoom(value){
+ wide=value;document.body.classList.toggle("overview",wide)
+ $('#roomView').classList.toggle('active',wide)
+ $('#roomView').setAttribute('aria-pressed',String(wide))
+ c.fov=wide?Math.max(38,Math.min(82,T.MathUtils.radToDeg(2*Math.atan(.58/c.aspect)))):36
+ c.updateProjectionMatrix()
+ if(wide){
+  orbit.target.set(0,.035,-.09);c.position.set(-.04,.65,2.81);orbit.update()
+ }
+}
+$('#roomView').onclick=()=>wide?reset():frameRoom(true)
+function rootVisible(){return document.body.classList.contains('reference')} function reset(){frameRoom(false);orbit.target.set(0,rootVisible()?.07:0,rootVisible()?-.085:0);if(rootVisible())c.position.set(.18,.87,.73).multiplyScalar(Math.max(1,1.25/c.aspect)).add(new T.Vector3(0,0,-.085));else {orbit.target.set(0,.092,-.092);c.position.set(0,.68,.72).multiplyScalar(Math.max(1,1.72/c.aspect))};orbit.update()}
 onresizeHandler()
-function onresizeHandler(){r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();reset()}
+function onresizeHandler(){r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();if(wide)frameRoom(true);else reset()}
 window.onresize=onresizeHandler
 $('#reset').onclick=reset
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
@@ -20,7 +33,7 @@ s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture
 const light=new T.DirectionalLight(0xfff6e5,2);light.position.set(-.4,1,.3);light.castShadow=true
 Object.assign(light.shadow.camera,{left:-.7,right:.7,top:.7,bottom:-.7,near:.01,far:3})
 light.shadow.mapSize.set(768,768);light.shadow.normalBias=.0006;s.add(light);light.intensity=1.35;s.environmentIntensity=.32
-const amber=new T.PointLight(0xff9131,.045,.5);amber.position.set(0,.05,-.16);s.add(amber)
+const amber=new T.PointLight(0xffab61,.019,.5);amber.position.set(0,.069,-.22);s.add(amber)
 const cool=new T.PointLight(0xfff2e0,.052,.52);cool.position.set(-.145,.14,-.009);s.add(cool)
 let pending=true,ws,game,frames=0,draws=0,last=0
 function invalidate(){pending=true}
@@ -40,14 +53,14 @@ function zoom(factor){
  const v=c.position.clone().sub(orbit.target);v.setLength(T.MathUtils.clamp(v.length()*factor,.09,2));c.position.copy(orbit.target).add(v);orbit.update()
 }
 $('#plus').onclick=()=>zoom(.82);$('#minus').onclick=()=>zoom(1.22)
-$('#top').onclick=()=>{orbit.target.set(0,0,rootVisible()?-.085:0);c.position.set(0,Math.max(rootVisible()?1.08:.64,.94/c.aspect),orbit.target.z+.0001);orbit.update()}
+$('#top').onclick=()=>{frameRoom(false);orbit.target.set(0,0,rootVisible()?-.085:0);c.position.set(0,Math.max(rootVisible()?1.08:.64,.94/c.aspect),orbit.target.z+.0001);orbit.update()}
 $('#bench').onclick=()=>{if(rootVisible())$('#reference').click();else reset()}
 
 
-s.background=new T.Color(0x17191b);s.fog=new T.FogExp2(0x17191b,.14)
+s.background=new T.Color(0x17191b);s.fog=null
 const loader=new GLTFLoader(),read=n=>loader.loadAsync(import.meta.env.BASE_URL+n+'.glb')
 async function init(){
-const [model,t]=await Promise.all([read('studio05'),read('bench06')])
+const [model,t,cullRoom]=await Promise.all([read('studio05'),read('bench06'),read('room12').then(a=>furnish(s,a))])
 const root=model.scene,box=new T.Box3().setFromObject(root,true),center=box.getCenter(new T.Vector3())
 root.position.sub(center);root.position.y=.0018-box.min.y
 root.visible=false;s.add(root);root.updateMatrixWorld(true)
@@ -267,7 +280,7 @@ window.addEventListener('keydown',e=>{
 function removeGuide(){if(guide){s.remove(guide);guide.geometry.dispose();guide.material.dispose();guide=null}}
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),point=new T.Vector3(),offset=new T.Vector3()
 function aim(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},c);return ray.ray.intersectPlane(plane,point)}
-$('#screenView').onclick=()=>{orbit.target.set(0,.365,-.45);c.position.set(0,.36,.32);orbit.update()}
+$('#screenView').onclick=()=>{frameRoom(false);orbit.target.set(0,.365,-.45);c.position.set(0,.36,.32);orbit.update()}
 const canvas=r.domElement
 canvas.addEventListener('pointerleave',()=>$('#toolHint').hidden=true)
 canvas.addEventListener('pointerdown',e=>{
@@ -301,8 +314,10 @@ r.info.autoReset=false
 let times=[]
 r.setAnimationLoop(time=>{
  if(!pending)return
+ c.position.clamp(new T.Vector3(-1.11,-.69,-.53),new T.Vector3(1.11,1.57,3.02))
+ c.lookAt(orbit.target)
  pending=false;r.info.reset()
- ws.capture();r.render(s,c);frames++;draws=r.info.render.calls
+ ws.capture();cullRoom(c);r.render(s,c);frames++;draws=r.info.render.calls
  if(time-last<400)times.push(time-last);last=time
  if(times.length>60)times.shift()
 })

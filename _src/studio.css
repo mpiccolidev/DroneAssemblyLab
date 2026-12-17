@@ -75,3 +75,6 @@ body.building #clear,#replay{display:none}
 
 #toolHint{position:fixed;z-index:5;pointer-events:none;padding:6px 9px;color:#def1eb;background:#101619ed;border-radius:7px;font-size:12px;max-width:245px;border:1px solid #ffffff26}
 
+#roomView.active{color:#152121;background:var(--lime)}@media(max-width:520px){footer button svg{display:none}footer button{padding:0 5px;font-size:11px}}
+body.overview footer button:not(#roomView){background:transparent!important;color:white!important}
+

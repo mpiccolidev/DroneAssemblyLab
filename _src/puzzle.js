@@ -85,7 +85,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   guide.querySelector('p').textContent=tip
   const ctx=canvas.getContext('2d')
   ctx.fillStyle='#102024';ctx.fillRect(0,0,768,368)
-  ctx.fillStyle='#c4f67b';ctx.font='bold 34px Arial';ctx.fillText(done&&group.visible?'PRUEBA VIRTUAL':'DAL    /    ESTUDIO 11',42,75)
+  ctx.fillStyle='#c4f67b';ctx.font='bold 34px Arial';ctx.fillText(done&&group.visible?'PRUEBA VIRTUAL':'DAL    /    ESTUDIO 12',42,75)
   ctx.fillStyle='#fff';ctx.font='bold 66px Arial';ctx.fillText(title,40,173,685)
   ctx.font='36px Arial';ctx.fillText(done&&group.visible?(usb?presets[profile]+(on?'    •    ON':'    •    OFF'):'USB-C    /    Sin conexión'):(group.visible?'Paso '+(index+1)+' de 8':'Seleccioná Armar'),42,252)
   for(let i=0;i<8;i++){ctx.fillStyle=i<index?'#bcff62':'#39535c';ctx.fillRect(44+i*86,297,77,14)}
