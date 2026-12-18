@@ -1,3 +1,4 @@
+import {expand} from './wiring.js'
 import * as T from 'three'
 export function islands(g){
  const p=g.attributes.position,ids=g.index?.array||Array.from({length:p.count},(_,i)=>i)
@@ -64,7 +65,7 @@ export function operations(meshes){
    groups.get(key).items.push([m,o])
   }
  }
- const result=[...groups.values()].sort((a,b)=>a.order-b.order)
+ const result=expand([...groups.values()])
  const counts={}
  for(const b of result){
   const n=counts[b.label]=(counts[b.label]||0)+1

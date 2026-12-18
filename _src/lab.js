@@ -192,7 +192,7 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||!/^Arrow(Left|Right|Up|Down)$/.test(e.key))return
  e.preventDefault();moveView(e.key.slice(5).toLowerCase())
 })
-const key='dal.studio.04'
+const key='dal.studio.05'
 const snapshot=()=>JSON.stringify({workshop:ws.data(),device:game.device(),progress:game.index,building:game.visible,items:samples.map(a=>[a.userData.key,a.position.toArray(),a.children.map(o=>o.userData.finish||0)]),model:meshes.map(o=>o.userData.finish||0)})
 const initial=snapshot()
 let current=initial
@@ -339,7 +339,7 @@ if(location.search.includes('metrics'))window.labStats=()=>({height:new T.Box3()
 changed()
 
 $('#msg').hidden=true;wake();update()
-try{const saved=localStorage.getItem(key);if(saved){restore(saved);current=saved;$('#status').textContent='Guardado'}}catch{note('No se pudo abrir la partida local')}
+try{const saved=localStorage.getItem(key)||localStorage.getItem("dal.studio.04");if(saved){restore(saved);current=saved;$('#status').textContent='Guardado'}}catch{note('No se pudo abrir la partida local')}
 
 }
 init().catch(e=>{$('#msg').textContent='Error al abrir el taller';console.error(e)})

@@ -329,7 +329,7 @@ export function upgrade(room,scene,cool,render,notify){
   if(o!==meter&&o!==driver&&o.name!=='iron')return false
   if(o===meter){
    const state=hit?.object||null
-   if(hit)lcd.print(mode===2?'OK':'SIM '+Math.round(hit.point.y*1000)+'mm')
+   if(hit)lcd.print(mode===2?'CONTACT':'SIM '+Math.round(hit.point.y*1000)+'mm')
    if(last!==state){if(!hit)lcd.print('SIM —');if(hit&&!last){sound(1540,.14);notify('Tester · altura virtual sobre la mesa en mm')}last=state}
    if(!hit)return false
    o.position.copy(hit.point);o.position.x+=hit.point.x>0?-.105:.105;o.position.y=.001;o.position.z=T.MathUtils.clamp(o.position.z,-.063,.063);o.rotation.set(0,hit.point.x>0?.35:-.35,0)
@@ -346,5 +346,5 @@ export function upgrade(room,scene,cool,render,notify){
  finishEquipment({room,get,mesh,head,fan,rotor,bars,render})
  detailBench(room,render)
  finishTools(room,new Map([[steel,0],[gold,1],[rubber,3],[red,4],[yellow,5],[black,6],[caseM,2]]),render)
- return {kit,effects,get level(){return level},plume,stain,head,light,origin,fan,tilt,toggle,turn,rotate,apply,settings,slide,pose,sound}
+ return {read:t=>lcd.print(t),kit,effects,get level(){return level},plume,stain,head,light,origin,fan,tilt,toggle,turn,rotate,apply,settings,slide,pose,sound}
 }

@@ -224,7 +224,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   if(parent(o,x=>x===kit.rocker)){
    kit.state.lamp=!kit.state.lamp;u.rotate(0);u.sound(210,.049);commit();return true
   }
-  if(u.turn(o)){hint='';risk();info();commit();return true}
+  if(u.turn(o)){game.circuit.reset();hint='';risk();info();commit();return true}
   if(parent(o,x=>x===u.fan)){u.toggle();return true}
   if(parent(o,x=>x===kit.tilt)){held=kit.tilt;anchor=u.settings().pitch}
   else if(parent(o,x=>x===kit.lever)){held=kit.lever;anchor=u.settings().angle}
@@ -261,7 +261,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   if(held===head){pos.x=focus.x;pos.z=focus.z;arm()}
   
   else {
-   const precise=held===iron||held===driver?game.toolHit(ray,held===iron):null
+   const precise=kit.probes.includes(held)?game.circuit.hit(ray):held===iron||held===driver?game.toolHit(ray,held===iron):null
    let hit=precise||ray.intersectObjects(targets(),true)[0]
    if(held===iron){
     zone=kit.state.open&&ray.ray.distanceToPoint(world(kit.flux))<.022?'flux':ray.ray.distanceToPoint(world(sponge))<.026?'clean':ray.ray.distanceToPoint(world(socket))<.04?'socket':''
@@ -273,7 +273,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
     hint=zone==='flux'?'Soltá para tomar flux':zone==='clean'?'Soltá para limpiar':zone==='socket'?'Soltá para guardar':hit?'Contacto':'Esponja · soporte · pieza'
     info()
    }
-   if(!precise&&contact&&!contact.operation&&ray.ray.distanceToPoint(contact.point)<.012&&(!hit||hit.point.distanceTo(contact.point)>.009))hit=contact
+   if(!precise&&!kit.probes.includes(held)&&contact&&!contact.operation&&ray.ray.distanceToPoint(contact.point)<.012&&(!hit||hit.point.distanceTo(contact.point)>.009))hit=contact
    contact=hit
    if(!placed.has(held)){s.attach(held);placed.add(held);if(held===iron)u.effects()}
    if(held===kit.cutter){held.quaternion.identity();held.position.set(focus.x-anchor.x,.007,focus.z-anchor.z+.055);render()}
@@ -307,6 +307,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
     u.sound(490,.08);putBack(driver)
    }
   }
+  if(kit.probes.includes(held))game.circuit.probe(kit.probes.indexOf(held),moved?contact?.terminal:null)
   contact=null
   if(held===kit.tilt&&!moved)u.tilt(anchor>.5?-.5:anchor+.25)
   if(held===kit.lever&&!moved)u.rotate(Math.PI/6)
@@ -364,7 +365,19 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  }
  refresh()
  function lensHit(ray){return active&&ray.intersectObjects([head,disk],true).length>0}
+ game.circuit.connect({
+  mode:()=>u.settings().mode,
+  enable:()=>u.apply({...u.settings(),mode:2}),
+  place(i,point){
+   const o=kit.probes[i]
+   if(!placed.has(o)){s.attach(o);placed.add(o)}
+   kit.probe(o,{point:point.clone()});refresh()
+  },
+  read(text,beep){u.read(text);if(beep)u.sound(1540,.12);refresh()},
+  release(){for(const o of kit.probes)if(placed.has(o))putBack(o)}
+ })
  return {hover,tidy(){
+  game.circuit.reset()
   const state=data()
   armed=null;state.open=[];state.taken=[];delete state.precision;state.controls.heat=0;state.controls.angle=0;state.controls.pitch=0
   state.practice.burns=[];delete state.light;delete state.lens
