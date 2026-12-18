@@ -11,7 +11,7 @@ r.setPixelRatio(Math.min(devicePixelRatio,1.4,Math.sqrt(1700000/(innerWidth*inne
 r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;r.shadowMap.type=T.PCFShadowMap
 const orbit=new OrbitControls(c,r.domElement)
 orbit.maxAzimuthAngle=1.68;orbit.minAzimuthAngle=-1.68;orbit.maxPolarAngle=1.54;orbit.minDistance=.09;orbit.maxDistance=3.5
-let wide=false
+let wide=false,focused=false
 function frameRoom(value){
  wide=value;document.body.classList.toggle("overview",wide)
  $('#roomView').classList.toggle('active',wide)
@@ -23,7 +23,7 @@ function frameRoom(value){
  }
 }
 $('#roomView').onclick=()=>wide?reset():frameRoom(true)
-function rootVisible(){return document.body.classList.contains('reference')} function reset(){frameRoom(false);orbit.target.set(0,rootVisible()?.07:0,rootVisible()?-.085:0);if(rootVisible())c.position.set(.18,.87,.73).multiplyScalar(Math.max(1,1.25/c.aspect)).add(new T.Vector3(0,0,-.085));else {orbit.target.set(0,.092,-.092);c.position.set(0,.68,.72).multiplyScalar(Math.max(1,1.72/c.aspect))};orbit.update()}
+function rootVisible(){return document.body.classList.contains('reference')} function reset(){focused=false;frameRoom(false);orbit.target.set(0,rootVisible()?.07:0,rootVisible()?-.085:0);if(rootVisible())c.position.set(.18,.87,.73).multiplyScalar(Math.max(1,1.25/c.aspect)).add(new T.Vector3(0,0,-.085));else {orbit.target.set(0,.092,-.092);c.position.set(0,.68,.72).multiplyScalar(Math.max(1,1.72/c.aspect))};orbit.update()}
 onresizeHandler()
 function onresizeHandler(){r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();if(wide)frameRoom(true);else reset()}
 window.onresize=onresizeHandler
@@ -78,7 +78,7 @@ root.traverse(o=>{
 })
 game=puzzle({meshes,scene:s,commit,render:changed,notify:note})
 let mode='',timer,delay,drag,guide,target,selected
-ws=workshop({scene:s,camera:c,renderer:r,lab:t,cool,invalidate,targets:()=>root.visible?meshes:game.visible?game.targets():samples,notify:note,commit,mode:()=>mode,openPanel:setMode,render:changed})
+ws=workshop({scene:s,camera:c,renderer:r,lab:t,game,cool,invalidate,targets:()=>root.visible?meshes:game.visible?game.targets():samples,notify:note,commit,mode:()=>mode,openPanel:setMode,render:changed})
 function note(v){$('#msg').hidden=false;$('#msg').textContent=v;clearTimeout(delay);delay=setTimeout(()=>$('#msg').hidden=true,2600)}
 function wake(){document.body.classList.remove('hide');clearTimeout(timer);timer=setTimeout(()=>{if(!mode&&!game.visible&&!ws.active&&!document.querySelector('button:hover'))document.body.classList.add('hide')},12000)}
 for(const e of ['pointermove','pointerdown','keydown','focusin'])window.addEventListener(e,wake)
@@ -98,6 +98,11 @@ function view(model,build=false){
  game.view(build);document.body.classList.toggle('building',build);changed()
  root.position.z=-center.z+(model?-.085:0);root.visible=model;for(const a of samples)a.visible=!model&&!build
  document.body.classList.toggle('reference',model);selected=null;setMode('');reset();update()
+}
+$('#focusPart').onclick=()=>{
+ if(focused){reset();focused=false;return}
+ const p=game.focus;if(!p)return
+ frameRoom(false);orbit.target.copy(p);c.position.copy(p).add(new T.Vector3(.01,.099,.035));orbit.update();focused=true
 }
 $('#build').onclick=()=>{view(false,true);if(!game.index)note('Arrastrá la pieza a la silueta verde');commit()}
 $('#reference').onclick=()=>{view(true);commit()}
@@ -197,7 +202,11 @@ function update(){
  const types=new Set(samples.map(a=>a.userData.key))
  $('#counter').textContent=types.size+' / '+parts.length
  $('#bar').value=types.size
- if(game.visible)game.show()
+ if(game.visible){
+  game.show()
+  if(focused&&!game.operation)reset()
+  else if(focused&&game.operation){orbit.target.copy(game.focus);c.position.copy(game.focus).add(new T.Vector3(.01,.099,.035));orbit.update()}
+ }
  for(const btn of parts)btn.classList.toggle('used',types.has(btn.dataset.item))
  $('#back').disabled=!past.length;$('#forward').disabled=!future.length
 }
@@ -240,7 +249,7 @@ function sessions(restart){
     const data=localStorage.getItem(key+slot)
     if(!data)continue
     const state=JSON.parse(data),btn=document.createElement('button')
-    btn.type='button';btn.textContent=label+' · '+(state.progress||0)+'/8 · '+state.items.length+' piezas'
+    btn.type='button';btn.textContent=label+' · '+(state.device?.hard?'Realista ':'Fácil ')+(state.progress||0)+'/'+(state.device?.total||8)+' · '+state.items.length+' piezas'
     btn.onclick=()=>{dialog.close();restore(data);commit();note('Partida recuperada')}
     list.append(btn)
    }catch{}
@@ -334,12 +343,3 @@ try{const saved=localStorage.getItem(key);if(saved){restore(saved);current=saved
 
 }
 init().catch(e=>{$('#msg').textContent='Error al abrir el taller';console.error(e)})
-
-
-
-
-
-
-
-
-

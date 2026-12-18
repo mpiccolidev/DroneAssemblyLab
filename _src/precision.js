@@ -52,6 +52,10 @@ export function precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,bla
  box(key,alloy,.085,.025,.46,0,.25,-.3)
  mesh(key,new T.RingGeometry(.17,.225,14),alloy,0,.255,.34).rotation.x=-Math.PI/2
  rocker.userData.tip='Lámpara · encender o apagar'
+ const tilt=group(head,'Inclinación',null,0,.5,0)
+ cyl(tilt,steel,.18,.18,3.7,0,10).rotation.z=-Math.PI/2
+ round(tilt,blue,2.75,1,1,.36,-2.65,0,0)
+ tilt.userData.tip='Arrastrá verticalmente para inclinar'
  const lever=group(head,'Palanca',null,0,0,0)
  cyl(lever,steel,.185,.185,3.6,0,10).rotation.z=Math.PI/2
  round(lever,orange,2.8,.92,1.08,.39,2.7,0,0)
@@ -183,7 +187,5 @@ export function precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,bla
    if(active&&data.locations?.[i])o.position.fromArray(data.locations[i]);else o.position.set(0,-100,0)})
  }
  restore()
- return {state,restore,data:()=>({...state,locations:scraps.map(o=>o.position.toArray())}),bits,select,rocker,lever,power,flux,tin,cutter,cut,tap,probe,probes,trays,scraps,update:()=>{flex();leads.forEach(fn=>fn())}}
+ return {state,restore,data:()=>({...state,locations:scraps.map(o=>o.position.toArray())}),bits,select,rocker,lever,tilt,power,flux,tin,cutter,cut,tap,probe,probes,trays,scraps,update:()=>{flex();leads.forEach(fn=>fn())}}
 }
-
-

@@ -185,16 +185,17 @@ export function upgrade(room,scene,cool,render,notify){
  mesh(station,new T.PlaneGeometry(6.46,2.6),screen,-1.74,5.39,5.85)
  const kit=precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,black,red,gold,caseM,rubber,driver,cutter,flux,meter,dial,head,render,sound,notify,lcd})
  const original=head.quaternion.clone()
- let heat=0,angle=0,mode=0,fxTimer,level=0,lastTemp=performance.now(),lastReadout=''
+ let heat=0,pitch=0,angle=0,mode=0,fxTimer,level=0,lastTemp=performance.now(),lastReadout=''
  function aimLamp(){
-  head.quaternion.copy(original).premultiply(new T.Quaternion().setFromAxisAngle(new V(0,1,0),angle))
-  cool.position.copy(new V(.042,-.04,.058).applyAxisAngle(new V(0,1,0),angle)).addScaledVector(head.position,.01)
+  head.quaternion.copy(original).premultiply(new T.Quaternion().setFromAxisAngle(new V(1,0,0),pitch)).premultiply(new T.Quaternion().setFromAxisAngle(new V(0,1,0),angle))
+  cool.position.copy(new V(.042,-.04,.058).applyAxisAngle(new V(1,0,0),pitch).applyAxisAngle(new V(0,1,0),angle)).addScaledVector(head.position,.01)
   beam.position.copy(cool.position)
-  beam.target.position.copy(new V(.094,-.13,.136).applyAxisAngle(new V(0,1,0),angle)).addScaledVector(head.position,.01)
+  beam.target.position.copy(new V(.094,-.13,.136).applyAxisAngle(new V(1,0,0),pitch).applyAxisAngle(new V(0,1,0),angle)).addScaledVector(head.position,.01)
   beam.visible=cool.visible=kit.state.lamp;kit.power()
   cool.intensity=.012
   render()
  }
+ function tilt(value){pitch=T.MathUtils.clamp(value,-.65,.65);aimLamp()}
  function rotate(delta){angle+=delta;aimLamp()}
  const beam=new T.SpotLight(0xfff1de,.024,.84,.73,.58)
  scene.add(beam,beam.target)
@@ -218,7 +219,7 @@ export function upgrade(room,scene,cool,render,notify){
   vertexShader:`attribute float age;varying float strength;
   void main(){vec4 p=modelViewMatrix*vec4(position,1.0);
    gl_Position=projectionMatrix*p;
-   gl_PointSize=clamp((2.2+age*10.0)/max(.08,-p.z),1.,65.);
+   gl_PointSize=clamp((4.1+age*19.0)/max(.08,-p.z),1.,65.);
    strength=pow(max(0.,sin(age*3.14159)),.65);}`,
   fragmentShader:`uniform sampler2D cloud;uniform float opacity;varying float strength;
   void main(){gl_FragColor=vec4(vec3(.9,.95,1.),texture2D(cloud,gl_PointCoord).a*strength*opacity);}`,
@@ -244,13 +245,13 @@ export function upgrade(room,scene,cool,render,notify){
   if(out)lastTip.copy(tip)
   smoke.visible=(level>.2&&out)||white||now<tail
   if(smoke.visible){
-   vapour.uniforms.opacity.value=white?.43:(.038+.016*level)*(out?1:Math.max(0,(tail-now)/680))
+   vapour.uniforms.opacity.value=white?.22:(.023+.010*level)*(out?1:Math.max(0,(tail-now)/680))
    for(let i=0;i<count;i++){
     const f=(i/count+t*.58)%1
     particle.copy(white?originSmoke:lastTip)
     if(timer)particle.lerp(vent,f**1.6)
     particle.y+=timer?.038*Math.sin(f*Math.PI):f*.148
-    particle.x+=.009*f*Math.sin(f*10+t*3)+.002*Math.sin(f*16-t)
+    particle.x+=.012*f*Math.sin(f*10+t*3)+.002*Math.sin(f*16-t)
     centers.setXYZ(i,particle.x,particle.y,particle.z);life.setX(i,f)
    }
    centers.needsUpdate=life.needsUpdate=true
@@ -261,9 +262,9 @@ export function upgrade(room,scene,cool,render,notify){
   clearInterval(fxTimer);animate()
   if(timer||level!==heat||(heat&&iron.parent===scene)||performance.now()<Math.max(burst,tail))fxTimer=setInterval(animate,40)
  }
- function settings(){return {heat,angle,mode}}
+ function settings(){return {heat,angle,pitch,mode}}
  function apply(state={}){
-  heat=state.heat||0;angle=state.angle||0;mode=state.mode||0
+  pitch=state.pitch||0;heat=state.heat||0;angle=state.angle||0;mode=state.mode||0
   knob.rotation.z=2.92-heat*1.07;lastTemp=performance.now()
   dial.rotation.y=-.67+mode*1.2;lcd.print(['SIM —','ALT mm','CONTACT'][mode])
   aimLamp();effects()
@@ -345,8 +346,5 @@ export function upgrade(room,scene,cool,render,notify){
  finishEquipment({room,get,mesh,head,fan,rotor,bars,render})
  detailBench(room,render)
  finishTools(room,new Map([[steel,0],[gold,1],[rubber,3],[red,4],[yellow,5],[black,6],[caseM,2]]),render)
- return {kit,effects,get level(){return level},plume,stain,head,light,origin,fan,toggle,turn,rotate,apply,settings,slide,pose,sound}
+ return {kit,effects,get level(){return level},plume,stain,head,light,origin,fan,tilt,toggle,turn,rotate,apply,settings,slide,pose,sound}
 }
-
-
-

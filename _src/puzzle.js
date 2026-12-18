@@ -1,3 +1,5 @@
+import {operations} from './operations.js'
+import {manual,notebook} from './display17.js'
 import * as T from 'three'
 const $=q=>document.querySelector(q)
 export function puzzle({meshes,scene,commit,render,notify}){
@@ -27,7 +29,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   const b=bins.get(key);b.part.add(m);m.castShadow=true;m.userData.source=original
   const shadow=new T.Mesh(m.geometry,translucent);shadow.position.copy(m.position);shadow.quaternion.copy(m.quaternion);shadow.scale.copy(m.scale);b.ghost.add(shadow)
  }
- const all=[...bins.values()].sort((a,b)=>names.indexOf(a.name)-names.indexOf(b.name))
+ let all=[...bins.values()].sort((a,b)=>names.indexOf(a.name)-names.indexOf(b.name))
  for(const b of all){
   group.add(b.part,b.ghost);b.mid=new T.Box3().setFromObject(b.part).getCenter(new T.Vector3())
   const bounds=new T.Box3().setFromObject(b.part)
@@ -36,10 +38,121 @@ export function puzzle({meshes,scene,commit,render,notify}){
  }
  let index=0,drag=false
  const current=()=>all[index]
+ const easy=all,real=operations(meshes)
+ for(const b of real){
+  b.part=new T.Group();b.ghost=new T.Group()
+  for(const [m,source] of b.items){
+   m.userData.source=source;m.castShadow=true;b.part.add(m)
+   const shadow=new T.Mesh(m.geometry,translucent)
+   shadow.position.copy(m.position);shadow.quaternion.copy(m.quaternion);shadow.scale.copy(m.scale);b.ghost.add(shadow)
+   if(b.pin)m.material=new T.MeshStandardMaterial({color:0xd3dce3,roughness:.2,metalness:.85})
+  }
+  group.add(b.part,b.ghost)
+  const box=new T.Box3().setFromObject(b.part,true)
+  b.mid=box.getCenter(new T.Vector3())
+  b.start=new T.Vector3(.189-b.mid.x,.002-box.min.y,-.042-b.mid.z)
+  b.radius=box.getSize(new T.Vector3()).length()/2
+ }
+ const ring=new T.Mesh(new T.RingGeometry(.0052,.0075,32),new T.MeshBasicMaterial({color:0xbaff58,side:T.DoubleSide,transparent:true,depthTest:false}))
+ ring.renderOrder=12;ring.rotation.x=-Math.PI/2;group.add(ring)
+ const stage=ring.clone();stage.material=ring.material.clone();stage.material.color.setHex(0xffcd67);group.add(stage)
+ let hard=false,seated=false,other={progress:0},charging=0
+ const pack=real.find(b=>b.order===31)
+ const chargeLabel=()=>charging?Math.min(100,Math.floor(20+Math.max(0,Date.now()-charging)/750)):20
+ const waiting=()=>hard&&current()===pack&&chargeLabel()<100
+ const station=new T.Group();scene.add(station)
+ const meter=document.createElement('canvas');meter.width=512;meter.height=176
+ const tex=new T.CanvasTexture(meter);tex.colorSpace=T.SRGBColorSpace
+ const readout=new T.Mesh(new T.PlaneGeometry(.076,.03),new T.MeshBasicMaterial({map:tex}))
+ readout.position.set(.308,.089,-.363);station.add(readout)
+ const spare=new T.Group()
+ for(const [m] of pack.items){const copy=new T.Mesh(m.geometry,m.material);copy.position.copy(m.position);copy.quaternion.copy(m.quaternion);copy.scale.copy(m.scale);spare.add(copy)}
+ spare.position.set(.254-pack.mid.x,.005,-.157-pack.mid.z)
+ spare.position.y=.003-new T.Box3().setFromObject(spare,true).min.y+.005
+ station.add(spare)
+ const leads=new T.Group();station.add(leads)
+ for(const [i,color] of [0x24252b,0xad3023,0x4b5258].entries()){
+  const path=[[.258,.071+i*.005,-.402],[.241,.067+i*.005,-.388],[.233+i*.004,.021,-.31],[.238+i*.004,.008,-.268],[.25+i*.004,.032,-.24],[.255+i*.004,.046,-.21]]
+  const curve=new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p)))
+  leads.add(new T.Mesh(new T.TubeGeometry(curve,24,i===2?.0022:.0015,6),new T.MeshStandardMaterial({color,roughness:.48})))
+ }
+ const connector=new T.Mesh(new T.BoxGeometry(.014,.008,.014),new T.MeshStandardMaterial({color:0xffad19}))
+ connector.position.set(.251,.028,-.245);leads.add(connector)
+ let pct=-1
+ function chargeUI(){
+  const val=chargeLabel(),ctx=meter.getContext('2d')
+  ctx.fillStyle='#07151a';ctx.fillRect(0,0,512,176)
+  ctx.fillStyle='#87e7de';ctx.font='bold 42px monospace'
+  ctx.fillText(charging?(val===100?'6S   READY':'6S   BALANCE'):'6S   STANDBY',20,55)
+  ctx.fillStyle='#d9ff87';ctx.font='bold 67px monospace';ctx.fillText(val+'%',20,136)
+  for(let i=0;i<6;i++)ctx.fillRect(235+i*42,140-val*.7,30,val*.7)
+  tex.needsUpdate=true
+  $('#charge').textContent=val===100?'6S lista':charging?'6S · '+val+'%':'Cargar 6S'
+  $('#charge').disabled=!!charging
+  station.visible=hard&&group.visible
+  leads.visible=spare.visible=!!charging&&val<100
+  pct=val
+ }
+ function charge(){
+  if(!hard||charging)return
+  charging=Date.now();show();commit();notify('Balanceo virtual iniciado · 60 s')
+ }
+ $('#charge').onclick=charge
+ setInterval(()=>{if(charging&&pct!==chargeLabel()){
+  chargeUI()
+  if(pct===100&&!drag){show();if(hard&&group.visible)notify('Batería lista')}
+  else if(hard&&group.visible){status();render()}
+ }},750)
+ function changeMode(){
+  const saved={progress:index,seated,usb,on,profile}
+  hard=!hard;all=hard?real:easy
+  index=Math.min(all.length,other.progress||0);seated=!!other.seated;usb=!!other.usb;profile=other.profile||0;on=!!other.on;other=saved
+  drag=false;show();commit()
+ }
+ $('#difficulty').onclick=changeMode
+ const target=()=>hard&&group.visible&&current()&&(current().pin||seated)?current():null
+ function toolHit(ray,iron){
+  const b=target()
+  if(!b||iron!==b.pin)return
+  const d=ray.ray.distanceToPoint(b.mid)
+  if(d>(b.pin?.0021:.006))return
+  return {point:b.mid.clone(),operation:b,object:b.part.children[0]}
+ }
+ function fasten(hit,bit){
+  const b=target()
+  if(!b||!seated)return false
+  if(hit?.operation!==b)notify('Apuntá al aro verde del tornillo')
+  else if(bit!==b.bit)notify('Punta incompatible · Usá '+b.requires)
+  else{
+   fit(false)
+   const start=performance.now(),pivot=b.mid,axis=b.name.includes('lateral')?new T.Vector3(1,0,0):new T.Vector3(0,1,0)
+   function tighten(t){
+    const left=T.MathUtils.clamp(1-(t-start)/420,0,1)
+    b.part.quaternion.setFromAxisAngle(axis,Math.PI*4*left)
+    b.part.position.copy(pivot).applyQuaternion(b.part.quaternion).negate().add(pivot).addScaledVector(axis,left*.002)
+    render()
+    if(left)requestAnimationFrame(tighten)
+   }
+   requestAnimationFrame(tighten)
+   return true
+  }
+  return false
+ }
+ function solder(hit){
+  const b=target()
+  if(!b?.pin||hit?.operation!==b)return false
+  fit(false)
+  const origin=b.mid.clone(),dot=new T.Mesh(new T.SphereGeometry(.00135,12,8),b.part.children[0].material)
+  dot.position.copy(origin);dot.position.y+=.00055;dot.scale.y=.59
+  b.part.add(dot)
+  const time=performance.now()
+  function melt(t){const f=Math.min(1,(t-time)/460);dot.scale.set(f,.8-.34*f,f);render();if(f<1)requestAnimationFrame(melt);else{dot.removeFromParent();dot.geometry.dispose()}}
+  requestAnimationFrame(melt);return true
+ }
  const guide=document.createElement('div');guide.id='guide'
  guide.innerHTML='<b>Luz</b><p></p><div><button id="usb">Conectar USB-C</button><button id="profile">Perfil · Suave</button><button id="power">Encender</button></div>'
  document.body.append(guide)
- const canvas=document.createElement('canvas');canvas.width=768;canvas.height=368
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=576
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace
  const display=new T.MeshBasicMaterial({map:texture,toneMapped:false})
  const shell=new T.MeshStandardMaterial({color:0x1d2529,metalness:.62,roughness:.33})
@@ -47,11 +160,6 @@ export function puzzle({meshes,scene,commit,render,notify}){
   const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o
  }
  const panel=new T.Group();scene.add(panel);panel.position.set(0,.371,-.453)
- function monitor(p,w,h,y,z){
-  block(p,0,y,z,w,h,.006)
-  const face=new T.Mesh(new T.PlaneGeometry(w-.009,h-.009),display)
-  face.position.set(0,y,z+.004);p.add(face)
- }
  const rim=new T.MeshStandardMaterial({color:0x282c32,roughness:.36,metalness:.46})
  block(panel,0,0,-.027,.175,.124,.046)
  block(panel,0,0,0,.547,.323,.016)
@@ -61,11 +169,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
  lcd.position.set(0,.004,.009);panel.add(lcd)
  for(let i=0;i<18;i++)block(panel,(i-8.5)*.012,.145,-.009,.006,.019,.004,rim)
  const pc=new T.Group();scene.add(pc);pc.position.set(-.197,.004,-.143)
- block(pc,0,.003,0,.164,.006,.104)
- monitor(pc,.164,.085,.049,-.049)
- const keys=new T.InstancedMesh(new T.BoxGeometry(.009,.0014,.008),new T.MeshStandardMaterial({color:0x090a0c}),65)
- for(let i=0;i<65;i++)keys.setMatrixAt(i,new T.Matrix4().makeTranslation((i%13-6)*.011,.0066,-.034+Math.floor(i/13)*.010))
- pc.add(keys);block(pc,0,.0064,.03,.052,.0008,.03)
+ notebook(pc,block,display)
  const cable=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.082,.003,0),new T.Vector3(.11,.004,.002),new T.Vector3(.137,.004,.098),new T.Vector3(.18,.033,.142)]),24,.0018,7),shell)
  pc.add(cable);block(pc,.081,.004,0,.007,.003,.009)
  const plug=block(pc,.085,.004,0,.012,.004,.007,new T.MeshStandardMaterial({color:0xaaaaaa}))
@@ -81,14 +185,11 @@ export function puzzle({meshes,scene,commit,render,notify}){
   $('#profile').disabled=$('#power').disabled=!usb
   $('#profile').textContent='Perfil · '+presets[profile];$('#power').textContent=on?'Apagar':'Encender'
   const help=['Tomá el chasis de la derecha y alinealo con la silueta.','Acercá los brazos al centro hasta que se ilumine la guía.','Ubicá los motores sobre los extremos de los brazos.','La electrónica está sobre la alfombrilla. Movela al centro.','Buscá la cámara y las antenas a la derecha.','Alineá la cubierta con la parte superior del conjunto.','La batería y el velcro están sobre la mesa, a la derecha.','Último conjunto. Alineá las hélices con los motores.']
-  const tip=done?(usb?(on?'Encendido simulado. LED activo.':'Elegí un perfil y probá el encendido virtual.'):'Conectá la notebook para probar el modelo virtual.'):help[index]
+  const b=current()
+  const tip=done?(usb?(on?'Encendido simulado. LED activo.':'Elegí un perfil y probá el encendido virtual.'):'Conectá la notebook para probar el modelo virtual.'):!hard?help[index]:waiting()?'Iniciá la carga 6S y esperá a que termine.':b.pin?'Acercá el rollo abierto, calentá la punta y tomá flux. Usá ⌖ para apuntar al pin.':seated?'Elegí '+b.requires+' en el estuche y arrastrá el destornillador al aro verde.':'Arrastrá '+b.name+' desde la derecha hasta la guía verde.'
   guide.querySelector('p').textContent=tip
-  const ctx=canvas.getContext('2d')
-  ctx.fillStyle='#102024';ctx.fillRect(0,0,768,368)
-  ctx.fillStyle='#c4f67b';ctx.font='bold 34px Arial';ctx.fillText(done&&group.visible?'PRUEBA VIRTUAL':'DAL    /    ESTUDIO 16',42,75)
-  ctx.fillStyle='#fff';ctx.font='bold 66px Arial';ctx.fillText(title,40,173,685)
-  ctx.font='36px Arial';ctx.fillText(done&&group.visible?(usb?presets[profile]+(on?'    •    ON':'    •    OFF'):'USB-C    /    Sin conexión'):(group.visible?'Paso '+(index+1)+' de 8':'Seleccioná Armar'),42,252)
-  for(let i=0;i<8;i++){ctx.fillStyle=i<index?'#bcff62':'#39535c';ctx.fillRect(44+i*86,297,77,14)}
+  guide.querySelector('b').textContent=['@dronero76','@juanFPV_mdz','@luz_lab'][index%3]
+  manual(canvas.getContext('2d'),{title,index:group.visible?index:0,count:all.length,active:group.visible,done:done&&group.visible,mode:hard?'Realista':'Fácil',tip:group.visible?tip:'Elegí el modo de armado para ver el plano de cada pieza.',position:group.visible?b?.mid:null,charge:hard?chargeLabel()+' %':'6S',profile:usb?presets[profile]+(on?' · ON':' · OFF'):'USB-C desconectado'})
   texture.needsUpdate=true
  }
  $('#usb').onclick=()=>{usb=!usb;on=false;show();commit()}
@@ -96,32 +197,48 @@ export function puzzle({meshes,scene,commit,render,notify}){
  $('#profile').onclick=()=>{profile=(profile+1)%3;show();commit()}
  function show(){
   if(current()){usb=false;on=false}
-  status()
+  status();chargeUI()
+  for(const b of hard?easy:real)b.part.visible=b.ghost.visible=false
   for(const [i,b] of all.entries()){
-   b.part.visible=i<=index;b.ghost.visible=i===index
-   b.part.position.copy(i===index?b.start:new T.Vector3())
-   for(const o of b.part.children)o.material=o.userData.source.material
+   b.part.visible=i<index||i===index&&!b.pin&&!waiting();b.ghost.visible=i===index
+   b.part.position.copy(i===index&&!seated?b.start:new T.Vector3())
+   if(i===index&&seated)b.part.position.y+=.002
+   if(!b.pin)for(const o of b.part.children)if(o.userData.source)o.material=o.userData.source.material
   }
-  $('#step').textContent=current()?.name||'Modelo completo'
-  $('#fit').hidden=!current()
+  const b=current()
+  ring.visible=!!(hard&&b&&!waiting());stage.visible=ring.visible&&!b.pin&&!seated
+  if(ring.visible){
+   ring.position.copy(b.mid);ring.scale.setScalar(b.pin?.49:b.radius<.01?1.12:1.33)
+   stage.position.copy(b.mid).add(b.start)
+  }
+  $('#difficulty').textContent=hard?'Realista ⇄':'Fácil ⇄'
+  $('#charge').hidden=!hard
+  $('#useTool').hidden=!target()
+  $('#useTool').classList.remove('active')
+  $('#useTool').textContent=b?.pin?'Tomar soldador':'Tomar destornillador'
+  $('#focusPart').hidden=!hard||!b||!target()
+  $('#step').textContent=b?(seated?'Ajustar · '+b.requires:b.name):'Modelo completo'
+  $('#fit').hidden=hard||!current()
   $('#replay').hidden=!index
   $('#buildInfo').hidden=!group.visible
   if(group.visible){$('#counter').textContent=index+' / '+all.length;$('#bar').max=all.length;$('#bar').value=index}
   render()
  }
- function fit(){
+ function fit(save=true){
   if(!current())return
-  index++;drag=false;show();commit()
+  index++;seated=false;drag=false;show();if(save)commit()
   if(!current())notify('¡Modelo completo!')
  }
- $('#fit').onclick=fit
+ $('#fit').onclick=()=>{if(!hard)fit()}
  $('#replay').onclick=()=>$('#restart').click()
  function begin(ray){
   const b=current()
-  if(!group.visible||!b)return false
-  if(ray.intersectObject(b.ghost,true).length){fit();return true}
-  if(!ray.intersectObject(b.part,true).length)return false
-  plane.constant=-b.mid.y
+  if(!group.visible)return false
+  if(hard&&ray.intersectObject(readout).length){charge();return true}
+  if(!b||seated||b.pin||waiting())return false
+  if(!hard&&ray.intersectObject(b.ghost,true).length){fit();return true}
+  if(!ray.intersectObject(b.part,true).length&&!(stage.visible&&ray.ray.distanceToPoint(stage.position)<.009))return false
+  plane.constant=-(b.mid.y+b.start.y)
   if(!ray.ray.intersectPlane(plane,cursor))return false
   offset.copy(b.part.position).sub(cursor);drag=true;return true
  }
@@ -129,20 +246,22 @@ export function puzzle({meshes,scene,commit,render,notify}){
   if(!drag||!current())return false
   if(ray.ray.intersectPlane(plane,cursor)){
    current().part.position.copy(cursor).add(offset)
-   translucent.opacity=distance()<.042?.72:.28
+   if(hard&&ray.ray.distanceToPoint(current().mid)<tolerance())current().part.position.set(0,0,0)
+   translucent.opacity=distance()<tolerance()?.72:.28
   }
   return true
  }
+ function tolerance(){return hard?Math.max(.004,Math.min(.016,current().radius*.46)):.042}
  function distance(){const p=current().part.position;return Math.hypot(p.x,p.z)}
  function end(){
   if(!drag)return
   drag=false;translucent.opacity=.28
-  if(current()&&distance()<.042)fit()
-  else{show();notify('Acercá la pieza a la silueta o tocá Encajar')}
+  if(current()&&distance()<tolerance()){
+   if(hard&&current().bit!==undefined){seated=true;show();commit();notify('Presentado · '+current().requires)}
+   else fit()
+  }
+  else{show();notify(hard?'Alineá los centros de los dos aros':'Acercá la pieza a la silueta o tocá Encajar')}
  }
  show()
- return {targets:()=>all.filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},device:()=>({usb,on,profile}),restore(i,d={}){usb=!!d.usb;on=!!d.on;profile=d.profile||0;index=Math.min(all.length,Math.max(0,i||0));drag=false;show()},view(v){group.visible=v;drag=false;show()},show}
+ return {targets:()=>all.filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return current()?.mid},device:()=>({usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;other=d.other||{progress:0};usb=!!d.usb;on=!!d.on;profile=d.profile||0;index=Math.min(all.length,Math.max(0,i||0));drag=false;show()},view(v){group.visible=v;drag=false;show()},show}
 }
-
-
-

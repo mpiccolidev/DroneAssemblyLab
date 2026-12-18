@@ -42,8 +42,8 @@ export function finishKit({room,render,get,mesh,plate,black,steel,red,gold,yello
  }
  get('kit_mesh').traverse(o=>{if(o.isMesh&&['Goma','Grafito'].includes(o.material.name))paint(o,8,'top')})
  for(const half of cutter.children.filter(o=>o.name==='Corte')){
-  paint(half.children[0],2,'face',[.14,.14,.39,.91])
-  paint(half.children[1],3,'face',[.01,0,.48,1])
+  paint(half.children[0],2,'face',[.66,.18,.84,.83])
+  paint(half.children[1],3,'face',[.09,.08,.38,.91])
  }
  paint(cutter.children.at(-1),4,'radial')
  for(const [i,probe] of kit.probes.entries()){
@@ -57,7 +57,7 @@ export function finishKit({room,render,get,mesh,plate,black,steel,red,gold,yello
   for(const sign of [-1,1]){
    const arm=plate(pair,steel,[[0,-3.83],[.29,-3.77],[.76,3.28],[.64,3.98],[.43,3.98],[.38,3.25]].map(([x,y])=>[sign*x,y]),.22)
    arm.rotation.x=-Math.PI/2;arm.position.set(0,0,0)
-   paint(arm,i?7:5,'face',[.25,0,.75,1])
+   paint(arm,i?8:5,'face',i?[.45,.16,.49,.89]:[.46,.01,.54,.99])
    const tip=plate(pair,i?new T.MeshStandardMaterial({color:0xf8efda,roughness:.33}):steel,
     [[.43,3.96],[.64,3.96],[.47,4.63],[.18,5.14],[.13,5.1],[.3,4.54]].map(([x,y])=>[sign*x,y]),.12)
    tip.rotation.x=-Math.PI/2;tip.position.set(0,.02,0)

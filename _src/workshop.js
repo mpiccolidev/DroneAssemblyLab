@@ -2,10 +2,10 @@ import {upgrade} from './upgrade.js'
 import {batch} from './batch.js'
 import * as T from 'three'
 const $=q=>document.querySelector(q),V=T.Vector3
-export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,openPanel,render,cool,targets,invalidate}){
+export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mode,openPanel,render,cool,targets,invalidate}){
  const room=lab.scene;room.scale.setScalar(.01);s.add(room);room.updateMatrixWorld(true)
  const u=upgrade(room,s,cool,flag=>flag===false?invalidate():render(),notify)
- const kit=u.kit
+ const kit=u.kit,driver=room.getObjectByName('Mango_universal')
  const tools=[],drawers=[],home=new Map(),placed=new Set(),opened=new Set()
  let swivel,head,glass,active=false,mag=2,held=null,anchor,dirty=true
  const pos=new V(0,.116,.022),focus=new V(),floor=new T.Plane(new V(0,1,0),0)
@@ -136,7 +136,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
   clearTimeout(timeout)
   if(!placed.has(iron)||held===iron||!u.settings().heat)return
   const p=iron.localToWorld(new V(0,-1,0))
-  if(p.y>.04)return
+  if(p.y>.005)return
   hint='¡Retirá el soldador de la mesa!'
   timeout=setTimeout(()=>{
    if(held===iron||!placed.has(iron)||!u.settings().heat)return
@@ -148,14 +148,21 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
  function releaseIron(){
   hint=''
   if(zone==='socket'){putBack(iron);hint='En soporte'}
-  else if(zone==='flux'){kit.state.coated=true;hint='Flux en la punta';putBack(iron)}
-  else if(zone==='clean'){kit.state.coated=false;practice.dirt=0;hint='Punta limpia';putBack(iron)}
+  else if(zone==='flux'){kit.state.coated=true;hint='Flux en la punta'}
+  else if(zone==='clean'){kit.state.coated=false;practice.dirt=0;hint='Punta limpia'}
   else if(contact){
    const p=contact.point,near=o=>placed.has(o)&&world(o).distanceTo(p)<.095
    if(!u.settings().heat)hint='Soldador apagado'
    else if(u.level<.5)hint='Calentando…'
    else if(!kit.state.feed)hint='Tocá el rollo para sacar estaño'
    else if(!near(tin))hint='Falta estaño cerca'
+   else if(contact.operation){
+    if(practice.dirt>=.95)hint='Limpiá la punta'
+    else if(!kit.state.coated)hint='Abrí el flux y tocá la resina con la punta'
+    else if(game.solder(contact)){
+     u.plume(p);kit.state.coated=false;practice.dirt=Math.min(1,practice.dirt+.22);hint='Unión realizada'
+    }
+   }
    else if(!['FC','ESC','VTX'].includes(contact.object?.parent?.userData.key))hint='Elegí una placa de práctica'
    else if(practice.dirt>=.95)hint='Limpiá la punta'
    else if(practice.joints.some(a=>a[3]===targets().indexOf(contact.object.parent)&&new V(...a.slice(0,3)).distanceTo(contact.object.parent.worldToLocal(p.clone()))<.005))hint='Punto ya marcado'
@@ -165,8 +172,8 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
     if(kit.state.coated){u.plume(p);kit.state.coated=false}
     practice.dirt=Math.min(1,practice.dirt+.25)
    }
-   putBack(iron)
   }
+
   zone='';drawPractice();notify(hint||'Soldador en la mesa')
  }
  const tooltip=$('#toolHint')
@@ -183,7 +190,27 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
  }
  let lastRay
  function parent(o,f){while(o){if(f(o))return o;o=o.parent}}
+ let armed
+ $('#useTool').onclick=()=>{
+  const op=game.operation
+  if(!op)return
+  armed=armed===op?null:op
+  $('#useTool').classList.toggle('active',!!armed)
+  notify(armed?'Tocá el centro del aro verde':'Herramienta cancelada')
+ }
  function begin(ray,e,other){
+  $('#useTool').classList.remove('active')
+  if(armed&&armed===game.operation){
+   const dest=game.toolHit(ray,armed.pin)
+   armed=null
+   if(!dest){notify('Fuera del objetivo · Volvé a tomar la herramienta');return true}
+   held=dest.operation.pin?iron:driver
+   if(!placed.has(held)){s.attach(held);placed.add(held)}
+   contact=dest;zone='';moved=true;lastRay=ray;start.set(e.clientX,e.clientY)
+   clearTimeout(timeout);u.pose(held,contact);if(held===iron)u.effects();render()
+   return true
+  }
+  armed=null
   ray.layers.enable(2);const hits=ray.intersectObjects([room,head,disk,...placed],true)
   const hit=hits.find(h=>!parent(h.object,o=>!o.visible))
   if(!hit)return false
@@ -199,7 +226,8 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
   }
   if(u.turn(o)){hint='';risk();info();commit();return true}
   if(parent(o,x=>x===u.fan)){u.toggle();return true}
-  if(parent(o,x=>x===kit.lever)){held=kit.lever;anchor=u.settings().angle}
+  if(parent(o,x=>x===kit.tilt)){held=kit.tilt;anchor=u.settings().pitch}
+  else if(parent(o,x=>x===kit.lever)){held=kit.lever;anchor=u.settings().angle}
   else if(parent(o,x=>x===u.head)){held=u.head;anchor=world(held).sub(hit.point)}
   else if(parent(o,x=>x===head||x===disk)){
    if(!active){setLens(true);return true}
@@ -220,6 +248,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
   if(!held)return false
   if(!moved&&start.distanceTo(new T.Vector2(e.clientX,e.clientY))<4)return true
   moved=true;lastRay=ray
+  if(held===kit.tilt){u.tilt(anchor+(e.clientY-start.y)*.014);return true}
   if(held===kit.lever){u.rotate(anchor+(e.clientX-start.x)*.018+(e.clientY-start.y)*.01-u.settings().angle);return true}
   floor.constant=held===head?-pos.y:held===u.head?-.16:0
   if(!ray.ray.intersectPlane(floor,focus))return true
@@ -232,14 +261,19 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
   if(held===head){pos.x=focus.x;pos.z=focus.z;arm()}
   
   else {
-   let hit=ray.intersectObjects(targets(),true)[0]
+   const precise=held===iron||held===driver?game.toolHit(ray,held===iron):null
+   let hit=precise||ray.intersectObjects(targets(),true)[0]
    if(held===iron){
     zone=kit.state.open&&ray.ray.distanceToPoint(world(kit.flux))<.022?'flux':ray.ray.distanceToPoint(world(sponge))<.026?'clean':ray.ray.distanceToPoint(world(socket))<.04?'socket':''
-    if(zone){hit={point:world(zone==='flux'?kit.flux:zone==='clean'?sponge:socket)};contact=null}
+    if(zone){
+     const center=world(zone==='flux'?kit.flux:zone==='clean'?sponge:socket)
+     center.y+=zone==='flux'?.024:zone==='clean'?.002:0
+     hit={point:center};contact=null
+    }
     hint=zone==='flux'?'Soltá para tomar flux':zone==='clean'?'Soltá para limpiar':zone==='socket'?'Soltá para guardar':hit?'Contacto':'Esponja · soporte · pieza'
     info()
    }
-   if(contact&&ray.ray.distanceToPoint(contact.point)<.012&&(!hit||hit.point.distanceTo(contact.point)>.009))hit=contact
+   if(!precise&&contact&&!contact.operation&&ray.ray.distanceToPoint(contact.point)<.012&&(!hit||hit.point.distanceTo(contact.point)>.009))hit=contact
    contact=hit
    if(!placed.has(held)){s.attach(held);placed.add(held);if(held===iron)u.effects()}
    if(held===kit.cutter){held.quaternion.identity();held.position.set(focus.x-anchor.x,.007,focus.z-anchor.z+.055);render()}
@@ -252,10 +286,32 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
   if(!held)return
   const wasIron=held===iron
   if(wasIron&&moved)releaseIron()
+  if(held===driver&&moved&&contact?.operation){
+   if(game.fasten(contact,kit.state.bit)){
+    const turning=new T.Group()
+    turning.position.copy(driver.position);turning.scale.copy(driver.scale);turning.quaternion.copy(driver.quaternion)
+    for(const child of driver.children){
+     const copy=child.clone()
+     copy.traverse(o=>o.layers.set(0))
+     turning.add(copy)
+    }
+    s.add(turning)
+    const begin=performance.now(),rest=driver.quaternion.clone()
+    function spin(now){
+     const f=T.MathUtils.clamp((now-begin)/420,0,1)
+     turning.quaternion.copy(rest);turning.rotateY(-4*Math.PI*f)
+     if(f<1)requestAnimationFrame(spin);else turning.removeFromParent()
+     render()
+    }
+    requestAnimationFrame(spin)
+    u.sound(490,.08);putBack(driver)
+   }
+  }
   contact=null
+  if(held===kit.tilt&&!moved)u.tilt(anchor>.5?-.5:anchor+.25)
   if(held===kit.lever&&!moved)u.rotate(Math.PI/6)
   if(moved&&held===kit.cutter&&kit.cut(lastRay,placed)){held.position.x+=.044;held.position.y=.0065}
-  else if(moved&&!wasIron&&held!==u.head&&held!==head&&held!==kit.lever){
+  else if(moved&&!wasIron&&placed.has(held)&&held!==u.head&&held!==head&&held!==kit.tilt&&held!==kit.lever){
    const index=kit.trays.findIndex(t=>lastRay.ray.distanceToPoint(world(t))<.041)
    const scrap=kit.scraps.indexOf(held)
    if(index>=0&&(index!==2||scrap>=0)){
@@ -269,9 +325,10 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
     }
    }
   }
-  if(held!==u.head&&held!==kit.lever&&held!==head&&!moved&&!kit.tap(held)){
+  if(held!==u.head&&held!==kit.tilt&&held!==kit.lever&&held!==head&&!moved&&!kit.tap(held)){
    u.sound(325);
-   if(placed.has(held))putBack(held)
+   if(placed.has(held)&&held===iron){hint='Usá Al soporte para devolverlo'}
+   else if(placed.has(held))putBack(held)
    else{place(held,new V(-.15+(placed.size%5)*.07,0,.092));notify('Arrastrá para mover · Tocá para devolver')}
   }
   held=null;if(wasIron){if(!moved)hint='';risk();info();u.effects()}refresh();commit()
@@ -295,6 +352,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
  }
  function data(){return {practice,precision:kit.data(),controls:u.settings(),light:u.head.position.toArray(),open:[...opened].map(o=>o.name),taken:[...placed].map(o=>[o.name,o.position.toArray(),o.quaternion.toArray()]),lens:[active,mag,...pos.toArray()]}}
  function restore(state={}){
+  armed=null
   cancelAnimationFrame(slideId);held=null;for(const o of placed)putBack(o);opened.clear()
   for(const d of drawers)if(state.open?.includes(d.name))opened.add(d)
   refresh();room.updateMatrixWorld(true)
@@ -308,10 +366,8 @@ export function workshop({scene:s,camera:c,renderer:r,lab,notify,commit,mode,ope
  function lensHit(ray){return active&&ray.intersectObjects([head,disk],true).length>0}
  return {hover,tidy(){
   const state=data()
-  state.open=[];state.taken=[];delete state.precision;state.controls.heat=0;state.controls.angle=0
+  armed=null;state.open=[];state.taken=[];delete state.precision;state.controls.heat=0;state.controls.angle=0;state.controls.pitch=0
   state.practice.burns=[];delete state.light;delete state.lens
   restore(state)
  },clearJoints(){practice.joints=[];drawPractice()},begin,move,end,capture,lensHit,data,restore,dirty:()=>dirty=true,get busy(){return !!held},get active(){return active},tools,drawers,head}
 }
-
-
