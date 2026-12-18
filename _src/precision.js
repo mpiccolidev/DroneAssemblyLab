@@ -7,6 +7,7 @@ export function precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,bla
  const state={bit:-1,open:false,coated:false,feed:0,cut:[],discarded:[],lamp:false}
  const round=(p,m,w,h,d,r,...v)=>mesh(p,new RoundedBoxGeometry(w,h,d,1,r),m,...v)
  const brass=mat(0xbf8646,.66,.32),teal=mat(0x168982,.22),orange=mat(0xff8c30),blue=mat(0x2778aa),purple=mat(0x894ca0),alloy=mat(0xbcc5c9,.8,.25)
+ for(const [m,i] of [[alloy,0],[brass,1],[orange,5],[teal,7]])m.userData.tile=i
  const families=[
   ['Torx',['T3','T5','T6','T8'],[1.1,1.42,1.7,2.31],orange],
   ['Hexagonal',['1.5','2','2.5','3'],[1.5,2,2.5,3],blue],
@@ -65,7 +66,7 @@ export function precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,bla
  const lid=group(flux,'Tapa',null,0,2.42,0)
  for(const o of [...flux.children])if(o!==lid&&o.position.y>2.4){lid.add(o);o.position.y-=2.42}
  cyl(flux,mat(0xe99125,.12,.12),1.33,1.33,.095,2.419,32)
- mesh(flux,new T.TorusGeometry(1.43,.085,6,28),brass,0,2.42,0).rotation.x=Math.PI/2
+ mesh(flux,new T.TorusGeometry(1.43,.085,4,18),brass,0,2.42,0).rotation.x=Math.PI/2
  flux.userData.tip='Flux · tocá para abrir o cerrar'
  const tin=get('Estaño');get('Hilo_libre')?.removeFromParent()
  const coil=group(tin,'Carrete',null)
@@ -92,16 +93,17 @@ export function precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,bla
  }
  function snap(){tween(f=>jaws(1-Math.sin(Math.PI*f)),230);sound(810,.04)}
  // A pair of small parts dishes and a rolled-edge metal scrap tin.
+ const trayBox=(p,m,w,h,d,r,...v)=>box(p,m,w,h,d,...v)
  const trays=[]
  for(const [i,x] of [ -11.8,-1.1,10 ].entries()){
   const tray=group(room,'Bandeja_'+i,null,x,0,-28.6);trays.push(tray)
   const w=i===2?9.6:9.8,d=5.5,h=i===2?2.25:1.08,m=i===2?alloy:caseM
-  round(tray,m,w,.29,d,.14,0,.15,0)
-  round(tray,i===2?black:rubber,w-.4,.1,d-.4,.04,0,.33,0)
+  trayBox(tray,m,w,.29,d,.14,0,.15,0)
+  trayBox(tray,i===2?black:rubber,w-.4,.1,d-.4,.04,0,.33,0)
   for(const sign of [-1,1]){
-   round(tray,m,w,h,.24,.11,0,h/2,sign*(d/2-.12))
-   round(tray,m,.24,h,d-.25,.11,sign*(w/2-.12),h/2,0)
-   if(i===2)round(tray,steel,w,.17,.32,.08,0,h,sign*(d/2-.12))
+   trayBox(tray,m,w,h,.24,.11,0,h/2,sign*(d/2-.12))
+   trayBox(tray,m,.24,h,d-.25,.11,sign*(w/2-.12),h/2,0)
+   if(i===2)trayBox(tray,steel,w,.17,.32,.08,0,h,sign*(d/2-.12))
   }
   mesh(tray,new T.PlaneGeometry(5,.84),label(['M2','M3','DESCARTES'][i]),0,h/2,d/2+.013)
  }
@@ -183,4 +185,5 @@ export function precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,bla
  restore()
  return {state,restore,data:()=>({...state,locations:scraps.map(o=>o.position.toArray())}),bits,select,rocker,lever,power,flux,tin,cutter,cut,tap,probe,probes,trays,scraps,update:()=>{flex();leads.forEach(fn=>fn())}}
 }
+
 

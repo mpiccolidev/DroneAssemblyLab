@@ -1,3 +1,7 @@
+import {finishEquipment} from './equipment.js'
+import {finishKit} from './finishKit.js'
+import {detailBench} from './detailBench.js'
+import {finishTools} from './finishes.js'
 import {precision} from './precision.js'
 import {EXRLoader} from 'three/addons/loaders/EXRLoader.js'
 import * as T from 'three'
@@ -9,11 +13,11 @@ export function upgrade(room,scene,cool,render,notify){
  const steel=mat(0xd4dce1,.78,.26),black=mat(0x222731),red=mat(0xce3520),gold=mat(0xffc65b,.66,.23),yellow=mat(0xffa614),caseM=mat(0x354653,.22)
  const mesh=(p,g,m,...v)=>add(p,new T.Mesh(g,m),...v)
  const box=(p,m,w,h,d,...v)=>mesh(p,new T.BoxGeometry(w,h,d),m,...v)
- const cyl=(p,m,a,b,h,y,n=16,x=0,z=0)=>mesh(p,new T.CylinderGeometry(a,b,h,n),m,x,y,z)
+ const cyl=(p,m,a,b,h,y,n=16,x=0,z=0)=>mesh(p,new T.CylinderGeometry(a,b,h,Math.min(n,Math.max(a,b)<.3?8:Math.max(a,b)<1?12:24)),m,x,y,z)
  function plate(p,m,pts,h,hole){
   const shape=new T.Shape(pts.map(a=>new T.Vector2(...a)))
   if(hole){const path=new T.Path();path.absarc(0,0,hole,0,Math.PI*2);shape.holes.push(path)}
-  return mesh(p,new T.ExtrudeGeometry(shape,{depth:h,bevelSegments:1,bevelSize:.025,bevelThickness:.025,curveSegments:6}),m,0,0,-h/2)
+  return mesh(p,new T.ExtrudeGeometry(shape,{depth:h,bevelSegments:1,bevelSize:.025,bevelThickness:.025,curveSegments:3,bevelEnabled:!hole}),m,0,0,-h/2)
  }
  function label(text,bg='#19232b',fg='#fff'){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128
@@ -58,50 +62,62 @@ export function upgrade(room,scene,cool,render,notify){
  for(const x of [-51,51])box(room,black,3,5,64,x,-6.25,-18)
  for(const z of [-50,14])box(room,black,102,5,3,0,-6.25,z)
  const rubber=mat(0x25272b)
- const atlas=new T.TextureLoader().load('./tools08.webp',()=>{for(const m of [steel,red,rubber])m.map.needsUpdate=true;render()})
- for(const [m,y] of [[steel,.51],[red,.01],[rubber,.01]]){
-  const t=atlas.clone();t.wrapS=T.RepeatWrapping;t.wrapT=T.RepeatWrapping;t.offset.y=y;t.repeat.set(1,.48);t.colorSpace=T.SRGBColorSpace
-  m.map=t;m.bumpMap=t;m.bumpScale=.00022;m.side=T.DoubleSide
-  if(m!==steel)m.color.multiplyScalar(2.1)
- }
  const driver=get('Mango_universal')
  driver.clear()
  const profile=[[0,0],[.79,0],[.96,.17],[.96,.5],[.77,.64],[.77,2],[.94,2.5],[.94,5.9],[.7,6.6],[.7,7.6],[0,7.6]]
  mesh(driver,new T.LatheGeometry(profile.map(a=>new T.Vector2(...a)),20),rubber)
- for(let j=0;j<8;j++){const a=j*Math.PI/4;box(driver,red,.26,3.15,.08,.935*Math.sin(a),4.2,.935*Math.cos(a)).rotation.y=a}
+
  cyl(driver,red,.71,.71,.28,7.74);cyl(driver,steel,.32,.49,3,9.38);cyl(driver,black,.21,.3,.9,11.33,6)
  const nodes=[];room.traverse(o=>{if(o.userData.interaction==='grab')nodes.push(o)})
+ for(const hook of [...room.children])if(hook.name.startsWith('Gancho'))hook.removeFromParent()
+ const wrenchCount=nodes.filter(o=>o.name.startsWith('Llave')).length
+ for(let j=wrenchCount;j<12;j++)nodes.push(group(room,'Llave_extra_'+j,'grab'))
  let k=0
  for(const o of nodes){
   if(o.name.startsWith('Llave')){
-   o.clear();const l=6.8+(k++%4)*.83
+   o.clear()
+   const i=k%6,sign=k++<6?-1:1,s=1.32+.06*i,l=(11.8+i*1.04)/s
+   o.position.set(sign*(30.7+3.97*i),51-.19*i,-50.55)
+   o.scale.setScalar(s)
+   o.userData.tip='Llave combinada · '+[6,7,8,10,12,13][i]+' mm'
    plate(o,steel,[[-.35,.82],[-.8,.36],[-.87,-.28],[-.34,-1.14],[-.34,-l],[ -1.1,-l-.63],[-1.22,-l-1.53],[-.86,-l-2.12],[-.56,-l-1.03],[.1,-l-.84],[.62,-l-1.13],[.4,-l-2.31],[1.12,-l-1.82],[1.25,-l-.95],[.34,-l],[.34,-1.14],[.87,-.28],[.8,.36],[.35,.82]],.32,.52)
    box(o,caseM,.18,l-2,.035,0,-l/2-.48,.18)
   }
   if(o.name.startsWith('Conectores_sample')){
    o.clear()
    const g=group(o,'XT60',null,0,.04,0);g.rotation.x=-Math.PI/2
-   plate(g,yellow,[[-.75,-.4],[.75,-.4],[.75,.17],[.51,.41],[-.51,.41],[-.75,.17]],.95).position.z=.5
+   const outline=[[-.75,-.4],[.75,-.4],[.75,.17],[.51,.41],[-.51,.41],[-.75,.17]]
+   plate(g,yellow,outline.map(([x,y])=>[x*1.06,y*1.09]),.13).position.z=.24
+   const shell=new T.Shape(outline.map(p=>new T.Vector2(...p)))
    for(const x of [-.36,.36]){
-    mesh(g,new T.CircleGeometry(.25,14),black,x,0,1.005)
-    mesh(g,new T.RingGeometry(.115,.184,14),gold,x,0,1.009)
+    const bore=new T.Path()
+    bore.absarc(x,0,.244,0,2*Math.PI)
+    shell.holes.push(bore)
+    mesh(g,new T.CircleGeometry(.242,12),black,x,0,.32)
+    mesh(g,new T.RingGeometry(.132,.216,12),gold,x,0,.91)
+    const contact=mesh(g,new T.CylinderGeometry(.132,.132,.57,12,1,true),gold,x,0,.625)
+    contact.rotation.x=Math.PI/2
    }
+   mesh(g,new T.ExtrudeGeometry(shell,{depth:.71,bevelEnabled:false,curveSegments:6}),yellow,0,0,.31)
+   box(g,black,.19,.034,.014,.36,-.32,1.026)
+   box(g,black,.034,.135,.014,.36,-.32,1.026)
+   box(g,black,.19,.034,.014,-.36,-.32,1.026)
    box(g,black,1.56,.89,.15,0,0,.095)
   }
  }
  const cutter=get('Alicate');cutter.clear()
  for(const sign of [-1,1]){
-  const half=group(cutter,'Corte',null,0,0,-3.5);half.rotation.x=-Math.PI/2;half.scale.x=sign
-  plate(half,steel,[[.02,2.25],[.65,1.59],[.84,.65],[.48,-.42],[1,-2],[.48,-2],[0,-.64]],.39)
-  const grip=plate(half,red,[[.42,-1.35],[1.18,-1.28],[1.92,-4.35],[1.62,-6.36],[.99,-6.16],[1.05,-4.1]],.74);grip.position.z=-.37
+  const half=group(cutter,'Corte',null,0,0,-3.5);half.rotation.x=-Math.PI/2;const mirror=points=>points.map(([x,y])=>[x*sign,y])
+  plate(half,steel,mirror([[.02,2.25],[.65,1.59],[.84,.65],[.48,-.42],[1,-2],[.48,-2],[0,-.64]]),.39)
+  const grip=plate(half,red,mirror([[.42,-1.35],[1.18,-1.28],[1.92,-4.35],[1.62,-6.36],[.99,-6.16],[1.05,-4.1]]),.74);grip.position.z=-.37
  }
  cyl(cutter,black,.53,.53,.6,0,16,0,-3.5);cyl(cutter,steel,.34,.34,.12,.36,12,0,-3.5)
  const flux=get('Flux');flux.clear()
  cyl(flux,mat(0x8a4416,.12,.19),1.52,1.45,2.38,1.21,32)
  cyl(flux,label('   LAB   /   FLUX   •   20 g   ' ,'#eadbbe','#221e1b'),1.51,1.5,1.16,1.22,32).rotation.y=Math.PI
  cyl(flux,black,1.6,1.6,.61,2.72,40)
- for(let i=0;i<32;i++){const a=i*Math.PI/16;box(flux,caseM,.1,.49,.1,1.59*Math.sin(a),2.72,1.59*Math.cos(a))}
- mesh(flux,new T.CircleGeometry(1.28,32),label('FLUX','#ad531b'),0,3.04,0).rotation.x=-Math.PI/2
+
+ mesh(flux,new T.CircleGeometry(1.58,32),black,0,3.04,0).rotation.x=-Math.PI/2
  const colors=[red,yellow,mat(0x2688db),mat(0x22a764),black,mat(0xdadada)]
  const rack=group(room,'Consumibles',null,13.9,18.4,-36.1)
  for(const y of [-1.43,1.43])box(rack,caseM,20.5,.2,7.1,0,y,-3.99)
@@ -148,7 +164,7 @@ export function upgrade(room,scene,cool,render,notify){
   const vane=group(rotor,'',null);vane.rotation.z=i*2*Math.PI/7
   plate(vane,blade,[[.75,-.29],[2,-1.21],[4.33,-1.55],[4.71,-.21],[4.43,.56],[2.87,.22],[1.02,.53]],.07)
  }
- mesh(fan,new T.CircleGeometry(1.15,22),black,0,0,1.82)
+
  const foliage=get('Maceta').children.filter(o=>o.name.startsWith('Poto')).map(o=>[o,o.rotation.z])
  for(const [i,n] of ['Punta_roja','Punta_negra'].entries()){
   const probe=get(n);probe.clear();probe.position.set(6.55+i*1.54,.81,5.42)
@@ -158,10 +174,11 @@ export function upgrade(room,scene,cool,render,notify){
   cyl(probe,grip,.21,.42,1.04,7.25)
   cyl(probe,steel,.09,.15,1.9,8.72)
   cyl(probe,gold,.012,.09,.48,9.91)
-  for(let j=0;j<4;j++)cyl(probe,caseM,.48,.48,.12,1+j*.36)
+
  }
  const station=get('Station'),iron=get('iron'),selector=get('Selector')
  const knob=group(station,'Perilla',null,3.03,4.53,6.58)
+ knob.rotation.z=2.92
  cyl(knob,rubber,1.57,1.57,.35,0,24).rotation.x=Math.PI/2
  box(knob,red,.17,1,.12,0,.9,.2)
  const screen=label('SLEEP','#08171d','#96f7ef')
@@ -191,7 +208,25 @@ export function upgrade(room,scene,cool,render,notify){
  const ctx=haze.getContext('2d'),grad=ctx.createRadialGradient(32,32,0,32,32,32)
  grad.addColorStop(0,'#e1e6f9');grad.addColorStop(1,'#e1e6f900');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64)
  const puff=new T.CanvasTexture(haze)
- const smoke=Array.from({length:32},()=>{const o=add(scene,new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false})));o.visible=false;return o})
+ const count=28
+ const geo=new T.BufferGeometry()
+ const centers=new T.BufferAttribute(new Float32Array(count*3),3)
+ const life=new T.BufferAttribute(new Float32Array(count),1)
+ geo.setAttribute('position',centers);geo.setAttribute('age',life)
+ const vapour=new T.ShaderMaterial({
+  uniforms:{opacity:{value:0},cloud:{value:puff}},
+  vertexShader:`attribute float age;varying float strength;
+  void main(){vec4 p=modelViewMatrix*vec4(position,1.0);
+   gl_Position=projectionMatrix*p;
+   gl_PointSize=clamp((2.2+age*10.0)/max(.08,-p.z),1.,65.);
+   strength=pow(max(0.,sin(age*3.14159)),.65);}`,
+  fragmentShader:`uniform sampler2D cloud;uniform float opacity;varying float strength;
+  void main(){gl_FragColor=vec4(vec3(.9,.95,1.),texture2D(cloud,gl_PointCoord).a*strength*opacity);}`,
+  transparent:true,depthWrite:false
+ })
+ const smoke=new T.Points(geo,vapour);smoke.visible=false;smoke.frustumCulled=false;scene.add(smoke)
+ let tail=0,wasOut=false
+ const lastTip=new V(),particle=new V()
  function animate(){
   if(document.hidden)return
   const now=performance.now(),t=now/1000
@@ -199,29 +234,37 @@ export function upgrade(room,scene,cool,render,notify){
   level+=Math.sign(heat-level)*Math.min(Math.abs(heat-level),dt*(heat>level?1.25:.68))
   const text=level===0&&!heat?'SLEEP':(heat?'L'+heat:'OFF')+' '+Math.round(level*20)+'%'
   if(text!==lastReadout){screen.print(text);lastReadout=text}
-  if(!timer&&level===heat&&(!heat||iron.parent!==scene)&&performance.now()>=burst)clearInterval(fxTimer)
+  if(!timer&&level===heat&&(!heat||iron.parent!==scene)&&now>=burst&&now>=tail&&(!heat||!wasOut))clearInterval(fxTimer)
   if(timer)rotor.rotation.z=(t*3.6)%(Math.PI*2)
   foliage.forEach(([o,a],i)=>o.rotation.z=a+(timer?.075*Math.sin(t*4+i*.53):0))
   const tip=iron.localToWorld(new V(0,-1,0)),vent=fan.localToWorld(new V(0,0,2))
-  smoke.forEach((o,i)=>{
-   o.visible=level>.2&&(iron.parent===scene||performance.now()<burst);if(!o.visible)return
-   const f=(i/32+t*.55)%1,white=performance.now()<burst
-   o.position.copy(white?originSmoke:tip)
-   if(timer)o.position.lerp(vent,f**1.45)
-   o.position.y+=timer?.042*Math.sin(f*Math.PI):f*.19
-   o.position.x+=.003*f*Math.sin(10*f+t*3)
-   o.scale.setScalar(.003+.014*f);o.material.opacity=Math.sin(Math.PI*f)**.65*(white?.48:.012*level)
-  })
+  const out=iron.parent===scene,white=now<burst
+  if(wasOut&&!out&&level>.2)tail=now+680
+  wasOut=out
+  if(out)lastTip.copy(tip)
+  smoke.visible=(level>.2&&out)||white||now<tail
+  if(smoke.visible){
+   vapour.uniforms.opacity.value=white?.43:(.038+.016*level)*(out?1:Math.max(0,(tail-now)/680))
+   for(let i=0;i<count;i++){
+    const f=(i/count+t*.58)%1
+    particle.copy(white?originSmoke:lastTip)
+    if(timer)particle.lerp(vent,f**1.6)
+    particle.y+=timer?.038*Math.sin(f*Math.PI):f*.148
+    particle.x+=.009*f*Math.sin(f*10+t*3)+.002*Math.sin(f*16-t)
+    centers.setXYZ(i,particle.x,particle.y,particle.z);life.setX(i,f)
+   }
+   centers.needsUpdate=life.needsUpdate=true
+  }
   render(false)
  }
  function effects(){
   clearInterval(fxTimer);animate()
-  if(timer||level!==heat||(heat&&iron.parent===scene)||performance.now()<burst)fxTimer=setInterval(animate,40)
+  if(timer||level!==heat||(heat&&iron.parent===scene)||performance.now()<Math.max(burst,tail))fxTimer=setInterval(animate,40)
  }
  function settings(){return {heat,angle,mode}}
  function apply(state={}){
   heat=state.heat||0;angle=state.angle||0;mode=state.mode||0
-  knob.rotation.z=-heat*.91;lastTemp=performance.now()
+  knob.rotation.z=2.92-heat*1.07;lastTemp=performance.now()
   dial.rotation.y=-.67+mode*1.2;lcd.print(['SIM —','ALT mm','CONTACT'][mode])
   aimLamp();effects()
  }
@@ -298,15 +341,12 @@ export function upgrade(room,scene,cool,render,notify){
   }
   return true
  }
- room.traverse(o=>{
-  if(!o.isMesh||![steel,red,rubber].includes(o.material)||!o.geometry.isBufferGeometry)return
-  const uv=o.geometry.attributes.uv
-  if(!uv)return
-  let lo=Infinity,hi=-Infinity
-  for(let i=0;i<uv.count;i++){lo=Math.min(lo,uv.getY(i));hi=Math.max(hi,uv.getY(i))}
-  if(lo<0||hi>1)for(let i=0;i<uv.count;i++)uv.setY(i,(uv.getY(i)-lo)/Math.max(.0001,hi-lo))
- })
+ finishKit({room,render,get,mesh,plate,black,steel,red,gold,yellow,driver,cutter,flux,kit})
+ finishEquipment({room,get,mesh,head,fan,rotor,bars,render})
+ detailBench(room,render)
+ finishTools(room,new Map([[steel,0],[gold,1],[rubber,3],[red,4],[yellow,5],[black,6],[caseM,2]]),render)
  return {kit,effects,get level(){return level},plume,stain,head,light,origin,fan,toggle,turn,rotate,apply,settings,slide,pose,sound}
 }
+
 
 

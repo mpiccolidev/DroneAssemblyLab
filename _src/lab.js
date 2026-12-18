@@ -60,11 +60,11 @@ $('#bench').onclick=()=>{if(rootVisible())$('#reference').click();else reset()}
 s.background=new T.Color(0x17191b);s.fog=null
 const loader=new GLTFLoader(),read=n=>loader.loadAsync(import.meta.env.BASE_URL+n+'.glb')
 async function init(){
-const [model,t,cullRoom]=await Promise.all([read('studio05'),read('bench06'),read('room12').then(a=>furnish(s,a))])
+const [model,t,cullRoom]=await Promise.all([read('studio05'),read('bench06'),read('room16').then(a=>furnish(s,a))])
 const root=model.scene,box=new T.Box3().setFromObject(root,true),center=box.getCenter(new T.Vector3())
 root.position.sub(center);root.position.y=.0018-box.min.y
 root.visible=false;s.add(root);root.updateMatrixWorld(true)
-const atlas=texture('atlas4k');atlas.flipY=false;atlas.wrapS=atlas.wrapT=T.RepeatWrapping
+const atlas=texture('drone13');atlas.flipY=false;atlas.wrapS=atlas.wrapT=T.RepeatWrapping
 const parts=[...document.querySelectorAll('[data-item]')]
 const meshes=[],samples=[],past=[],future=[]
 root.traverse(o=>{
@@ -285,7 +285,12 @@ const canvas=r.domElement
 canvas.addEventListener('pointerleave',()=>$('#toolHint').hidden=true)
 canvas.addEventListener('pointerdown',e=>{
 
-if(e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey||!aim(e))return
+if(e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey)return
+const onBench=aim(e)
+if(!onBench){
+ if(mode!=='paint'&&ws.begin(ray,e,null)){canvas.setPointerCapture(e.pointerId);e.stopImmediatePropagation()}
+ return
+}
 if(mode==='drawers'||mode==='parts')setMode('')
  if(mode!=='paint'&&!ws.lensHit(ray)&&game.begin(ray)){canvas.setPointerCapture(e.pointerId);e.stopImmediatePropagation();return}
  const o=ray.intersectObjects(root.visible?meshes:game.visible?[]:samples,!root.visible)[0]?.object
@@ -298,7 +303,7 @@ else if(!root.visible){
 e.stopImmediatePropagation()
 },true)
 canvas.addEventListener('pointermove',e=>{
- if(!e.buttons&&!drag&&!ws.busy&&aim(e))ws.hover(ray,e)
+ if(!e.buttons&&!drag&&!ws.busy){aim(e);ws.hover(ray,e)}
  if((game.busy||ws.busy)&&aim(e)){if(game.busy)game.move(ray);else ws.move(ray,e);ws.dirty();invalidate();return}
  if(drag&&aim(e)){changed()
  drag.position.copy(point).add(offset)
@@ -329,6 +334,7 @@ try{const saved=localStorage.getItem(key);if(saved){restore(saved);current=saved
 
 }
 init().catch(e=>{$('#msg').textContent='Error al abrir el taller';console.error(e)})
+
 
 
 

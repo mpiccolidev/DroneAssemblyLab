@@ -1,31 +1,22 @@
 import * as T from 'three'
 export async function furnish(scene,asset){
  const loader=new T.TextureLoader()
- const [trees,plant,atlas,metal]=await Promise.all(['trees12','plant12','surfaces12','tools08'].map(n=>loader.loadAsync(import.meta.env.BASE_URL+n+'.webp')))
- for(const t of [trees,plant,atlas,metal]){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=4}
- const palette={'Junta':0x161719,'Azul mineral':0xffffff,'Cal':0xffffff,'Hormigón':0xb9b6b3,'Esmalte grafito':0x3a3d40,'Zinc':0x848783,'Acero satinado':0xc8ced0,'Cajas':0x5b6166,'Papel':0xeee3d5,'Kraft':0xb98958,'Chapa petróleo':0x285261,'ABS':0xdf4013,'Vinilo negro':0x252426,'botanical':0xffffff}
- const cells=['Cal','Azul mineral','Hormigón']
- const prepared=new Set(),bounds=[]
+ const [trees,plant,atlas,panels]=await Promise.all(['trees12','plant12','room13','furniture14'].map(n=>loader.loadAsync(import.meta.env.BASE_URL+n+'.webp')))
+ for(const t of [trees,plant,atlas,panels]){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=4}
+ const materials={
+  Panels:new T.MeshStandardMaterial({map:panels,roughness:.54,metalness:.15,vertexColors:true}),
+  Room:new T.MeshStandardMaterial({map:atlas,roughness:.66,vertexColors:true}),
+  Metal:new T.MeshStandardMaterial({map:atlas,metalness:.73,roughness:.32,vertexColors:true}),
+  botanical:new T.MeshStandardMaterial({map:plant,side:T.DoubleSide,roughness:.74,vertexColors:true}),
+  'Exterior fresco':new T.MeshBasicMaterial({map:trees,side:T.DoubleSide,fog:false}),
+  LED:new T.MeshBasicMaterial({color:0xffeacc})
+ }
+ const bounds=[]
  asset.scene.traverse(o=>{
   if(!o.isMesh)return
-  const m=o.material,n=m.name.replace(/^V12 /,'')
-  o.receiveShadow=true
   o.geometry.computeBoundingBox()
   bounds.push([o,o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)])
-  if(prepared.has(m))return
-  if(!['Exterior fresco','Opal'].includes(n)&&!n.startsWith('Ámbar'))prepared.add(m)
-  m.color.set(palette[n]??(n.startsWith('Hoja')?0x455727:0x777777))
-  if(n==='Exterior fresco'){o.material=new T.MeshBasicMaterial({map:trees,side:T.DoubleSide,fog:false});return}
-  if(n==='Opal'||n.startsWith('Ámbar')){o.material=new T.MeshBasicMaterial({color:n==='Opal'?0xfff5df:0xffc079});return}
-  if(n==='botanical')m.map=plant
-  const i=cells.indexOf(n)
-  if(i!==-1){
-   m.map=atlas.clone();m.map.offset.set(.008+(i%2)*.5,.008+Math.floor(i/2)*.5);m.map.repeat.set(.484,.484);m.map.needsUpdate=true
-   m.bumpMap=m.map;m.bumpScale=.0006
-  }else if(['Acero satinado','Esmalte grafito','Vinilo negro','ABS','Zinc'].includes(n)){
-   const brushed=n==='Acero satinado'||n==='Zinc'
-   m.bumpMap=metal.clone();m.bumpMap.offset.y=brushed?.008:.508;m.bumpMap.repeat.y=.48;m.bumpMap.needsUpdate=true;m.bumpScale=.00013
-  }
+  o.material=materials[o.material.name.slice(4)]
  })
  scene.add(asset.scene)
  const canvas=document.createElement('canvas');canvas.width=canvas.height=128
@@ -51,4 +42,5 @@ export async function furnish(scene,asset){
   for(const [mesh,box] of bounds)mesh.visible=frustum.intersectsBox(box)
  }
 }
+
 
