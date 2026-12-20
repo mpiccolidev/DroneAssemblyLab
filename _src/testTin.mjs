@@ -59,6 +59,25 @@ assert.ok(samples.at(-1)[1]<.04)
 const frame=await p.evaluate(()=>window.smokeFrame)
 if(frame)(await import('node:fs')).writeFileSync('art/V18/smoke.jpg',Buffer.from(frame.split(',')[1],'base64'))
 assert.equal((await state()).progress,54)
+for(const before of [true,false]){
+ const index=(await state()).progress
+ await p.waitForSelector('#takeTin',{state:'visible',timeout:3000})
+ const coords=await p.evaluate(()=>{
+  const b=stepTest()
+  function xy(v){const q=v.clone().project(labTest.c);return [(q.x+1)*innerWidth/2,(1-q.y)*innerHeight/2]}
+  return {wire:xy(b.mid.clone().add(b.start)),pin:xy(b.mid)}
+ })
+ Object.assign(points,coords)
+ if(before)await drag('tin','pin')
+ await drag('wire','pin')
+ assert.equal((await state()).progress,index+1)
+ if(!before)await drag('tin','pin')
+ assert.ok((await state()).workshop.selectedPin)
+ await click('#useTool');await tap('flux')
+ await click('#useTool');await tap('pin')
+ assert.equal((await state()).progress,index+2)
+ console.log('joint',index+2,'tin first',before)
+}
 assert.equal(errors.length,0)
 }finally{await browser.close()}
 

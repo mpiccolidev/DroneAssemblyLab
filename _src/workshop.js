@@ -162,7 +162,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
     if(practice.dirt>=.95)hint='Limpiá la punta'
     else if(!kit.state.coated)hint='Abrí el flux y tocá la resina con la punta'
     else if(game.solder(contact)){
-     selectedPin='';u.plume(p);kit.state.coated=false;practice.dirt=Math.min(1,practice.dirt+.22);hint='Unión realizada'
+     selectedPin='';u.plume(p);kit.state.coated=false;practice.dirt=Math.min(1,practice.dirt+.22);hint=game.tinTarget?'Unión lista · Ahora colocá el cable '+game.tinTarget.lead.name:'Unión realizada'
     }
    }
    else if(!['FC','ESC','VTX'].includes(contact.object?.parent?.userData.key))hint='Elegí una placa de práctica'
@@ -203,7 +203,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  line.visible=tipRing.visible=false;s.add(line,tipRing)
  let lastPath=''
  function showTin(){
-  const op=game.operation,pin=op?.pin?op:null,ready=!!pin&&selectedPin===pin.name
+  const op=game.tinTarget,pin=op?.pin?op:null,ready=!!pin&&selectedPin===pin.name
   if(feedTarget!==pin)feedTarget=null
   take.hidden=!pin
   const label=ready?'Estaño ✓':feedTarget?'Tocá el aro':'Tomar estaño'
@@ -227,7 +227,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   line.geometry=new T.TubeGeometry(new T.CatmullRomCurve3([from,mid,near,end]),24,.00062,7)
  }
  function aimTin(ray){
-  const op=game.operation
+  const op=game.tinTarget
   if(!op?.pin)return
   wirePlane.constant=-op.mid.y
   ray.ray.intersectPlane(wirePlane,wireEnd)
@@ -237,7 +237,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   render()
  }
  take.onclick=()=>{
-  const op=game.operation
+  const op=game.tinTarget
   if(!op?.pin)return
   armed=null;$('#useTool').classList.remove('active')
   if(selectedPin===op.name){selectedPin='';commit();render();return}
@@ -256,7 +256,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  }
  function begin(ray,e,other){
   $('#useTool').classList.remove('active')
-  if(game.operation?.pin&&(feedTarget===game.operation||(!armed&&ray.ray.distanceToPoint(tin.localToWorld(new V(1.55,2.6,0)))<.008))){
+  if(game.tinTarget&&(feedTarget===game.tinTarget||(!armed&&ray.ray.distanceToPoint(tin.localToWorld(new V(1.55,2.6,0)))<.008))){
    tooltip.hidden=true;feedTarget=null;held=tin;feeding=true;snapped=false;aimTin(ray);return true
   }
   if(armed&&armed===game.operation){
@@ -301,7 +301,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
    const tool=parent(o,x=>home.has(x)),drawer=parent(o,x=>drawers.includes(x))
    if(drawer&&(!tool||!opened.has(drawer))){toggle(drawer);return true}
    if(!tool)return false
-   if(tool===tin&&game.operation?.pin){held=tin;feeding=true;snapped=false;aimTin(ray);return true}
+   if(tool===tin&&game.tinTarget){held=tin;feeding=true;snapped=false;aimTin(ray);return true}
    u.sound(620);held=tool
    if(tool===iron){clearTimeout(timeout);hint='Esponja · soporte · pieza';info()}
    const b=new T.Box3().setFromObject(tool,true)
@@ -353,8 +353,8 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   if(!held)return
   if(feeding){
    feeding=false;held=null
-   const op=game.operation
-   if(snapped&&op?.pin){selectedPin=op.name;u.sound(740,.06);commit();notify('Estaño en el pin · Prepará el soldador')}
+   const op=game.tinTarget
+   if(snapped&&op?.pin){selectedPin=op.name;u.sound(740,.06);commit();notify(game.operation===op?'Estaño en el pin · Prepará el soldador':'Estaño listo · Arrastrá la punta del cable al aro verde')}
    else{feedTarget=op?.pin?op:null;notify('Tocá el aro verde para colocar el estaño')}
    tipRing.material.color.setHex(0xffbd56);render();return
   }

@@ -274,7 +274,13 @@ export function puzzle({meshes,scene,commit,render,notify}){
  }
  function limit(n){return Math.min(hard&&!circuit.ready()?circuit.checkpoint:all.length,Math.max(0,n||0))}
  show()
- return {circuit,targets:()=>all.filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return current()?.mid},device:()=>({config,resume,wiring:circuit.data(),usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;other=d.other||{progress:0};usb=!!d.usb;on=!!d.on;profile=d.profile||0;config=d.config||{};on=on&&!!config.ok;circuit.restore(d.wiring)
+ return {circuit,targets:()=>all.filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get tinTarget(){
+  const b=current()
+  if(!hard||!group.visible||!b?.lead)return null
+  if(b.pin)return b
+  const next=all[index+1]
+  return next?.pin&&next.lead===b.lead?next:null
+ },get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return current()?.mid},device:()=>({config,resume,wiring:circuit.data(),usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;other=d.other||{progress:0};usb=!!d.usb;on=!!d.on;profile=d.profile||0;config=d.config||{};on=on&&!!config.ok;circuit.restore(d.wiring)
  resume=d.resume||null
  if(!d.wiring){
   const old=hard?{progress:i,usb,on}:other
