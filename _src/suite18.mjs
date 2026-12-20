@@ -84,7 +84,10 @@ for(let i=0;i<126;i++){
  }
  assert.equal((await state()).progress,i+1,a.name+' '+i)
 }
-await click('#usb');await click('#power');await snap('complete')
+await click('#usb');await click('#profile');await click('#fdNext')
+for(const axis of await p.locator('[data-axis]').all())await axis.fill('73')
+await click('#fdCenter');await click('#fdAssign');await click('#fdSwitch');await click('#fdNext')
+await click('[data-profile="2"]');await click('#fdWrite');await click('#fdTest');await click('#fdClose');await click('#power');await snap('complete')
 assert.ok((await state()).device.on)
 await p.reload();await p.waitForSelector('#msg',{state:'hidden',timeout:60000})
 assert.equal(await p.locator('#counter').innerText(),'126 / 126')

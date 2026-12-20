@@ -1,7 +1,8 @@
 import {narrate} from './voices.js'
 import {wiring} from './wiring.js'
 import {operations} from './operations.js'
-import {manual,notebook} from './display17.js'
+import {laptop} from './config.js'
+import {manual} from './display17.js'
 import * as T from 'three'
 const $=q=>document.querySelector(q)
 export function puzzle({meshes,scene,commit,render,notify}){
@@ -109,9 +110,9 @@ export function puzzle({meshes,scene,commit,render,notify}){
   else if(hard&&group.visible){status();render()}
  }},750)
  function changeMode(){
-  const saved={progress:index,seated,usb,on,profile}
+  const saved={config,progress:index,seated,usb,on,profile}
   hard=!hard;all=hard?real:easy
-  index=limit(other.progress);seated=!!other.seated;usb=!!other.usb;profile=other.profile||0;on=!!other.on;other=saved
+  index=limit(other.progress);seated=!!other.seated;usb=!!other.usb;profile=other.profile||0;on=!!other.on;config=other.config||{};other=saved
   drag=false;show();commit()
  }
  $('#difficulty').onclick=changeMode
@@ -175,7 +176,8 @@ export function puzzle({meshes,scene,commit,render,notify}){
  lcd.position.set(0,.004,.009);panel.add(lcd)
  for(let i=0;i<18;i++)block(panel,(i-8.5)*.012,.145,-.009,.006,.019,.004,rim)
  const pc=new T.Group();scene.add(pc);pc.position.set(-.197,.004,-.143)
- notebook(pc,block,display)
+ let config={}
+ const desk=laptop(pc,render,data=>{config=data;profile=data.profile;on=false;show();commit()})
  const cable=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.082,.003,0),new T.Vector3(.11,.004,.002),new T.Vector3(.137,.004,.098),new T.Vector3(.18,.033,.142)]),24,.0018,7),shell)
  pc.add(cable);block(pc,.081,.004,0,.007,.003,.009)
  const plug=block(pc,.085,.004,0,.012,.004,.007,new T.MeshStandardMaterial({color:0xaaaaaa}))
@@ -184,22 +186,22 @@ export function puzzle({meshes,scene,commit,render,notify}){
  const presets=['Suave','Normal','Ágil']
  function status(){
   const done=!current(),title=group.visible?(current()?.name||'Modelo completo'):'Dron Assembly Lab'
-  pc.visible=group.visible&&done;guide.hidden=!group.visible
+  pc.visible=group.visible&&done;desk.update(pc.visible,usb,config);guide.hidden=!group.visible
   cable.visible=plug.visible=usb;led.visible=on
   guide.querySelector('div').hidden=!done
   $('#usb').textContent=usb?'Desconectar':'Conectar USB-C'
-  $('#profile').disabled=$('#power').disabled=!usb
-  $('#profile').textContent='Perfil · '+presets[profile];$('#power').textContent=on?'Apagar':'Encender'
+  $('#profile').disabled=!usb;$('#power').disabled=!usb||!config.ok
+  $('#profile').textContent=config.ok?'Configurado ✓':'Configurar';$('#power').textContent=on?'Apagar':'Encender'
   const help=['Tomá el chasis de la derecha y alinealo con la silueta.','Acercá los brazos al centro hasta que se ilumine la guía.','Ubicá los motores sobre los extremos de los brazos.','La electrónica está sobre la alfombrilla. Movela al centro.','Buscá la cámara y las antenas a la derecha.','Alineá la cubierta con la parte superior del conjunto.','La batería y el velcro están sobre la mesa, a la derecha.','Último conjunto. Alineá las hélices con los motores.']
   const b=current()
-  const tip=done?(usb?(on?'Encendido simulado. LED activo.':'Elegí un perfil y probá el encendido virtual.'):'Conectá la notebook para probar el modelo virtual.'):!hard?help[index]:waiting()?'Iniciá la carga 6S y esperá a que termine.':b.check?'Usá el tester. Verificá los 14 cables y luego el aislamiento entre pares.':b.lead&&!b.pin?'Separá la punta ámbar del mazo y arrastrala al contacto verde.':b.pin?'Acercá el rollo abierto, calentá la punta y tomá flux. Usá ⌖ para apuntar al pin.':seated?'Elegí '+b.requires+' en el estuche y arrastrá el destornillador al aro verde.':'Arrastrá '+b.name+' desde la derecha hasta la guía verde.'
+  const tip=done?(usb?(on?'Encendido simulado. LED activo.':'Abrí Configurar, guardá el perfil y verificá la controladora.'):'Conectá la notebook para probar el modelo virtual.'):!hard?help[index]:waiting()?'Iniciá la carga 6S y esperá a que termine.':b.check?'Usá el tester. Verificá los 14 cables y luego el aislamiento entre pares.':b.lead&&!b.pin?'Separá la punta ámbar del mazo y arrastrala al contacto verde.':b.pin?'Acercá el rollo abierto, calentá la punta y tomá flux. Usá ⌖ para apuntar al pin.':seated?'Elegí '+b.requires+' en el estuche y arrastrá el destornillador al aro verde.':'Arrastrá '+b.name+' desde la derecha hasta la guía verde.'
   narrate(guide,group.visible,hard,index,b,seated,waiting(),usb,on,tip,circuit.next())
   manual(canvas.getContext('2d'),{title,index:group.visible?index:0,count:all.length,active:group.visible,done:done&&group.visible,mode:hard?'Realista':'Fácil',tip:group.visible?tip:'Elegí el modo de armado para ver el plano de cada pieza.',position:group.visible?b?.mid:null,charge:hard?chargeLabel()+' %':'6S',profile:usb?presets[profile]+(on?' · ON':' · OFF'):'USB-C desconectado'})
   texture.needsUpdate=true
  }
  $('#usb').onclick=()=>{usb=!usb;on=false;show();commit()}
  $('#power').onclick=()=>{on=!on;show();commit()}
- $('#profile').onclick=()=>{profile=(profile+1)%3;show();commit()}
+ $('#profile').onclick=desk.open
  function show(){
   if(current()){usb=false;on=false}
   status();chargeUI();circuit.show(index,hard,group.visible)
@@ -239,6 +241,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
  function begin(ray){
   const b=current()
   if(!group.visible)return false
+  if(pc.visible&&ray.intersectObject(pc,true).length){if(usb)desk.open();else notify('Conectá el USB virtual para configurar');return true}
   if(hard&&ray.intersectObject(readout).length){charge();return true}
   if(!b||b.check||seated||b.pin||waiting())return false
   if(!hard&&ray.intersectObject(b.ghost,true).length){fit();return true}
@@ -271,7 +274,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
  }
  function limit(n){return Math.min(hard&&!circuit.ready()?circuit.checkpoint:all.length,Math.max(0,n||0))}
  show()
- return {circuit,targets:()=>all.filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return current()?.mid},device:()=>({resume,wiring:circuit.data(),usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;other=d.other||{progress:0};usb=!!d.usb;on=!!d.on;profile=d.profile||0;circuit.restore(d.wiring)
+ return {circuit,targets:()=>all.filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return current()?.mid},device:()=>({config,resume,wiring:circuit.data(),usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;other=d.other||{progress:0};usb=!!d.usb;on=!!d.on;profile=d.profile||0;config=d.config||{};on=on&&!!config.ok;circuit.restore(d.wiring)
  resume=d.resume||null
  if(!d.wiring){
   const old=hard?{progress:i,usb,on}:other

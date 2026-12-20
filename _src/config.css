@@ -1,0 +1,29 @@
+#flightDesk{width:min(920px,95vw);max-height:92vh;padding:0;background:#171d23;border:1px solid #52606b;border-radius:16px;color:#e3e9eb;font:14px/1.45 system-ui;box-shadow:0 30px 100px #0009}
+#flightDesk::backdrop{background:#050a10af;backdrop-filter:blur(5px)}
+#flightDesk header,#flightDesk article{all:unset;display:block}
+#flightDesk header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #393f48;letter-spacing:.05em}
+#flightDesk header span,#flightDesk a{color:#ffcc49}
+#flightDesk header small{margin-left:auto;color:#8eedc4}
+#flightDesk button{display:inline-flex;font:600 13px system-ui;color:#f8f9fa;background:#303944;align-items:center;width:auto;height:auto;min-height:36px;padding:9px 15px;border-radius:7px;border:0;cursor:pointer}
+#flightDesk button:disabled{opacity:.45;cursor:default}
+#flightDesk .fdGrid{display:grid;grid-template-columns:190px 1fr;min-height:390px}
+#flightDesk .fdNav{padding:14px 8px}
+#flightDesk .fdNav button{background:none;display:block;text-align:left;width:100%;margin-bottom:5px}
+#flightDesk button:is([aria-current=true],[aria-pressed=true],:not(:disabled):hover),#flightDesk .fdTitle{background:#ffca31;color:#171d23}
+#flightDesk article{margin:12px;border-radius:9px;overflow:hidden;background:#f1f3f5;color:#202731;padding:22px}
+#flightDesk .fdTitle{margin:-22px -22px 20px;padding:9px 22px;font-weight:750}
+#flightDesk h2{font-size:21px;letter-spacing:-.02em}
+#flightDesk p{max-width:60ch;color:#44505c;margin:16px 0}
+#flightDesk label,#flightDesk .choices{display:flex;gap:12px;align-items:center;margin:15px 0}
+#flightDesk input{accent-color:#157e76;width:auto}
+#flightDesk input[type=range]{flex:1;min-width:90px}
+#flightDesk output{min-width:62px;font-family:monospace}
+#flightDesk .fdStatus{background:#d9ece8;color:#09574e;margin:20px 0;padding:15px;border-radius:8px}
+#flightDesk>small{display:block;padding:8px 20px 18px;color:#b6bcc3}
+@media(max-width:710px){#flightDesk .fdGrid{display:block}#flightDesk .fdNav button{display:inline-block;width:auto}#flightDesk header small{display:none}}
+#flightDesk>small a{display:inline;position:static;margin:0;padding:0;font:inherit;color:#ffce56;text-decoration:underline}
+#flightDesk [data-axis]{accent-color:var(--axis)}
+#flightDesk [data-axis="0"]{--axis:#c14f42}
+#flightDesk [data-axis="1"]{--axis:#207b64}
+#flightDesk [data-axis="2"]{--axis:#426bbd}
+#flightDesk [data-axis]+output{font-weight:bold}
