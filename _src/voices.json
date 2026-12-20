@@ -1,0 +1,1154 @@
+{
+ "inicio": [
+  "dronero76",
+  "Arrancá con la base. La tenés ahí a la derecha."
+ ],
+ "tapa": [
+  "dronero76",
+  "Ya podés ponerle la tapa de arriba."
+ ],
+ "base": [
+  "dronero76",
+  "Agarrá la placa de abajo por el aro naranja. Llevala al verde."
+ ],
+ "presentado": [
+  "dronero76",
+  "Está puesto… falta ajustarlo."
+ ],
+ "ph00": [
+  "dronero76",
+  "Para ese lateral buscá la Phillips doble cero."
+ ],
+ "punta": [
+  "dronero76",
+  "Esa punta baila. Cambiala en el estuche."
+ ],
+ "separador": [
+  "dronero76",
+  "Dale lugar a las placas. Van los separadores."
+ ],
+ "mazo": [
+  "dronero76",
+  "Agarrá una sola punta del mazo. La que está marcada."
+ ],
+ "precinto": [
+  "dronero76",
+  "Ahora sí, sujetá el mazo al brazo."
+ ],
+ "puente": [
+  "dronero76",
+  "Ahora viene el puente de la placa."
+ ],
+ "porta": [
+  "dronero76",
+  "Primero el soporte de las antenas."
+ ],
+ "soporte": [
+  "dronero76",
+  "Antes de la cámara va el soporte."
+ ],
+ "angulo": [
+  "dronero76",
+  "Ese entra de costado. Cambiá la vista."
+ ],
+ "pack": [
+  "dronero76",
+  "Apoyá la batería sobre el protector."
+ ],
+ "tuerca": [
+  "dronero76",
+  "Esa tuerca es de las que desaparecen si parpadeás."
+ ],
+ "calor": [
+  "dronero76",
+  "Dale un cachito, todavía está frío."
+ ],
+ "sucia": [
+  "dronero76",
+  "Mirá cómo se puso esa punta. Pasala por el limpiador."
+ ],
+ "quemada": [
+  "dronero76",
+  "Uh… quedó la marca en la mesa."
+ ],
+ "sondas": [
+  "dronero76",
+  "Una punta en el cable y la otra en el contacto que le corresponde."
+ ],
+ "retest": [
+  "dronero76",
+  "Bien. Ahora hay que medir todo de vuelta."
+ ],
+ "volver": [
+  "dronero76",
+  "Bueno, ¿por dónde andábamos?"
+ ],
+ "respiro": [
+  "dronero76",
+  "Tranqui. Soltá un segundo y miralo desde arriba."
+ ],
+ "cierre_r": [
+  "dronero76",
+  "Yo me anoto si otro junta los tornillos."
+ ],
+ "paso_001": [
+  "dronero76",
+  "Poné la placa inferior en la guía verde y arrancamos."
+ ],
+ "paso_006": [
+  "dronero76",
+  "Presentá el primer refuerzo sobre el chasis."
+ ],
+ "paso_008": [
+  "dronero76",
+  "Primer tornillo del refuerzo. Tené a mano la hexagonal de dos."
+ ],
+ "paso_013": [
+  "dronero76",
+  "Sexto. Podés seguir con la misma punta."
+ ],
+ "paso_017": [
+  "dronero76",
+  "El segundo va donde se prendió el aro."
+ ],
+ "paso_023": [
+  "dronero76",
+  "Último tornillo del chasis. Después vienen los separadores."
+ ],
+ "paso_027": [
+  "dronero76",
+  "Vamos con el cuarto separador."
+ ],
+ "paso_031": [
+  "dronero76",
+  "El último separador y nos vamos a los motores."
+ ],
+ "paso_035": [
+  "dronero76",
+  "Acomodá el cuarto motor. Ahora viene la tornillería fina."
+ ],
+ "paso_039": [
+  "dronero76",
+  "Cuarto. Dejá esa punta puesta."
+ ],
+ "paso_043": [
+  "dronero76",
+  "Con el octavo quedamos a mitad de camino."
+ ],
+ "paso_049": [
+  "dronero76",
+  "El catorce va con la misma hexagonal."
+ ],
+ "paso_053": [
+  "dronero76",
+  "Del primer mazo sacá la punta marcada con la A."
+ ],
+ "paso_058": [
+  "dronero76",
+  "Cerramos el primer motor soldando la ce."
+ ],
+ "paso_062": [
+  "dronero76",
+  "Soldá la be del segundo. Despacito."
+ ],
+ "paso_066": [
+  "dronero76",
+  "Vamos a soldar la A del tres."
+ ],
+ "paso_073": [
+  "dronero76",
+  "Separá la be del último motor."
+ ],
+ "paso_077": [
+  "dronero76",
+  "Primer precinto. Asegurá el mazo donde indica la guía."
+ ],
+ "paso_082": [
+  "dronero76",
+  "El sexto va sobre el mazo que te marca."
+ ],
+ "paso_086": [
+  "dronero76",
+  "Soldá el positivo en el contacto marcado con el más."
+ ],
+ "paso_089": [
+  "dronero76",
+  "Agarrá el tester. Primero los cables, después los pares de contactos."
+ ],
+ "paso_092": [
+  "dronero76",
+  "Vamos con el tercer separador de la placa."
+ ],
+ "paso_096": [
+  "dronero76",
+  "Primer tornillo del disipador. Pasá a la Phillips cero."
+ ],
+ "paso_099": [
+  "dronero76",
+  "Cuarto y último del disipador."
+ ],
+ "paso_103": [
+  "dronero76",
+  "Acercá el cable del receptor a su marca."
+ ],
+ "paso_106": [
+  "dronero76",
+  "Ahora el otro cable de antena."
+ ],
+ "paso_109": [
+  "dronero76",
+  "Vamos al frente. Presentá el soporte de cámara."
+ ],
+ "paso_113": [
+  "dronero76",
+  "Primer lateral. Buscá la Phillips doble cero."
+ ],
+ "paso_116": [
+  "dronero76",
+  "Poné el protector donde va a descansar la batería."
+ ],
+ "paso_120": [
+  "dronero76",
+  "Ahora buscá el eje que marca la segunda."
+ ],
+ "paso_123": [
+  "dronero76",
+  "Vamos con la primera tuerca de hélice."
+ ],
+ "medir_003": [
+  "dronero76",
+  "Comprobá la ce del primer motor."
+ ],
+ "medir_007": [
+  "dronero76",
+  "Probá la A del tercer motor."
+ ],
+ "medir_011": [
+  "dronero76",
+  "Ahora medí la be del cuarto."
+ ],
+ "medir_014": [
+  "dronero76",
+  "Repetí la prueba en el negativo."
+ ],
+ "medir_017": [
+  "dronero76",
+  "En el segundo, medí entre A y be."
+ ],
+ "medir_021": [
+  "dronero76",
+  "Cuarto motor. Probá entre la A y la be."
+ ],
+ "cortar": [
+  "dronero76",
+  "Listo el corte. El pedacito va a la lata."
+ ],
+ "soporte_boton": [
+  "dronero76",
+  "Si te queda lejos, tocá donde dice «Al soporte»."
+ ],
+ "cancelar": [
+  "dronero76",
+  "Cuando quieras seguir, volvé a tomar la herramienta."
+ ],
+ "sin_contacto": [
+  "dronero76",
+  "Una punta quedó en el aire. Apoyala de nuevo."
+ ],
+ "encajar": [
+  "dronero76",
+  "También podés tocar «Encajar» para poner el conjunto."
+ ],
+ "chat2": [
+  "dronero76",
+  "A mí me faltaba uno hasta que levanté la taza."
+ ],
+ "brazos": [
+  "juanFPV_mdz",
+  "Esos cuatro brazos van juntos. Buscá la silueta."
+ ],
+ "helices": [
+  "juanFPV_mdz",
+  "¡Última! Calzá las hélices en los motores."
+ ],
+ "brazo": [
+  "juanFPV_mdz",
+  "Fijate dónde arranca el brazo, bien al centro."
+ ],
+ "ph0": [
+  "juanFPV_mdz",
+  "Ojo que esta es Phillips cero. Una sola."
+ ],
+ "aro": [
+  "juanFPV_mdz",
+  "Al medio del arito, ahí."
+ ],
+ "cable": [
+  "juanFPV_mdz",
+  "Se te volvió al mazo. Agarralo de la puntita."
+ ],
+ "video": [
+  "juanFPV_mdz",
+  "¡Vamos con el video! Ahí tenés el transmisor."
+ ],
+ "rx": [
+  "juanFPV_mdz",
+  "Te quedó el cablecito del receptor."
+ ],
+ "antena": [
+  "juanFPV_mdz",
+  "Ahora sí, poné la antena."
+ ],
+ "carga": [
+  "juanFPV_mdz",
+  "Si querés, dejá la batería cargando mientras armás."
+ ],
+ "pala": [
+  "juanFPV_mdz",
+  "¡Llegamos a las hélices! Fijate cuál marca la guía."
+ ],
+ "led": [
+  "juanFPV_mdz",
+  "¡Prendió! ¿Vieron la lucecita?"
+ ],
+ "rollo": [
+  "juanFPV_mdz",
+  "Tocá el rollo, que salga un poco de estaño."
+ ],
+ "serie": [
+  "juanFPV_mdz",
+  "Le agarraste la mano, ¿eh?"
+ ],
+ "silencio": [
+  "juanFPV_mdz",
+  "Che, primera vez que festejo que no suene."
+ ],
+ "der": [
+  "juanFPV_mdz",
+  "Más a la derecha."
+ ],
+ "izq": [
+  "juanFPV_mdz",
+  "Un poquito a la izquierda."
+ ],
+ "giro": [
+  "juanFPV_mdz",
+  "No, ahora giralo."
+ ],
+ "paso_largo": [
+  "juanFPV_mdz",
+  "¡Ahí era! Volvé un cachito."
+ ],
+ "perdon": [
+  "juanFPV_mdz",
+  "Bueno, bueno… me siento arriba de las manos."
+ ],
+ "luz": [
+  "juanFPV_mdz",
+  "¿Y si prendés la lámpara?"
+ ],
+ "paso_002": [
+  "juanFPV_mdz",
+  "Vamos con el primer brazo. Acercalo al centro."
+ ],
+ "paso_009": [
+  "juanFPV_mdz",
+  "Ahí va el segundo, al aro verde."
+ ],
+ "paso_014": [
+  "juanFPV_mdz",
+  "Quedan dos del refuerzo. Mandale al séptimo."
+ ],
+ "paso_018": [
+  "juanFPV_mdz",
+  "Dale con el tercero. Esa punta te sirve."
+ ],
+ "paso_022": [
+  "juanFPV_mdz",
+  "El séptimo y te queda uno."
+ ],
+ "paso_026": [
+  "juanFPV_mdz",
+  "Tercero. Agarralo por el aro naranja."
+ ],
+ "paso_032": [
+  "juanFPV_mdz",
+  "¡Primer motor! Llevalo a la punta del brazo."
+ ],
+ "paso_037": [
+  "juanFPV_mdz",
+  "Segundo. Si te cuesta verlo, acercá la vista."
+ ],
+ "paso_042": [
+  "juanFPV_mdz",
+  "Siete. ¡Qué pulso estás agarrando!"
+ ],
+ "paso_046": [
+  "juanFPV_mdz",
+  "Once. Seguí la guía, que va cambiando de lugar."
+ ],
+ "paso_050": [
+  "juanFPV_mdz",
+  "¡Penúltimo de los motores! Ahí va el quince."
+ ],
+ "paso_055": [
+  "juanFPV_mdz",
+  "Vamos con la be del primero. Separala del resto."
+ ],
+ "paso_059": [
+  "juanFPV_mdz",
+  "Segundo mazo. Buscá el cable A."
+ ],
+ "paso_065": [
+  "juanFPV_mdz",
+  "Mitad de los motores lista. Sacá la A del tercero."
+ ],
+ "paso_069": [
+  "juanFPV_mdz",
+  "Sacá la ce del tercero. Esa que brilla."
+ ],
+ "paso_074": [
+  "juanFPV_mdz",
+  "¡Al centro de la be del cuatro con el soldador!"
+ ],
+ "paso_078": [
+  "juanFPV_mdz",
+  "El segundo va en la marca nueva."
+ ],
+ "paso_083": [
+  "juanFPV_mdz",
+  "Séptimo, y ya casi terminamos de atar."
+ ],
+ "paso_091": [
+  "juanFPV_mdz",
+  "Poné el segundo en la guía que se acaba de prender."
+ ],
+ "paso_095": [
+  "juanFPV_mdz",
+  "¡Ahora el transmisor de video! Mirá dónde lo marca."
+ ],
+ "paso_098": [
+  "juanFPV_mdz",
+  "El tercero va con la misma Phillips."
+ ],
+ "paso_104": [
+  "juanFPV_mdz",
+  "¡Vamos atrás! Buscá el soporte de las antenas."
+ ],
+ "paso_107": [
+  "juanFPV_mdz",
+  "Primera antena, al soporte que acabás de poner."
+ ],
+ "paso_118": [
+  "juanFPV_mdz",
+  "¡La correa! Pasala por arriba de la batería."
+ ],
+ "paso_121": [
+  "juanFPV_mdz",
+  "Tercera hélice. Ya se ve la forma completa."
+ ],
+ "paso_126": [
+  "juanFPV_mdz",
+  "¡Ahí está! Poné la cuarta y terminamos."
+ ],
+ "medir_004": [
+  "juanFPV_mdz",
+  "¡Segundo motor! Arrancá midiendo la A."
+ ],
+ "medir_009": [
+  "juanFPV_mdz",
+  "Te queda medir la ce del tercer mazo."
+ ],
+ "medir_020": [
+  "juanFPV_mdz",
+  "Del tres te queda el par be y ce."
+ ],
+ "cortado": [
+  "juanFPV_mdz",
+  "¡Ya lo cortaste! Mirá el recorte."
+ ],
+ "herramienta": [
+  "juanFPV_mdz",
+  "Arrastrala para moverla. Con un toque vuelve a su lugar."
+ ],
+ "carga_inicio": [
+  "juanFPV_mdz",
+  "¡Arrancó el cargador! Tenemos un minuto para seguir armando."
+ ],
+ "otro_perfil": [
+  "juanFPV_mdz",
+  "¿Probamos cómo queda con otro perfil?"
+ ],
+ "chat6": [
+  "juanFPV_mdz",
+  "¿Querés que te vaya cantando para dónde moverlo?"
+ ],
+ "electronica": [
+  "luz_lab",
+  "El conjunto de electrónica va al centro."
+ ],
+ "hex2": [
+  "luz_lab",
+  "Acá va la hexagonal de dos milímetros."
+ ],
+ "esc": [
+  "luz_lab",
+  "Esa placa es la que controla los motores. Centrá los agujeros."
+ ],
+ "pin": [
+  "luz_lab",
+  "Acercá la lupa si querés ver bien el pin."
+ ],
+ "alimentacion": [
+  "luz_lab",
+  "Llegamos al par de alimentación. Mirá los signos de la guía."
+ ],
+ "fc": [
+  "luz_lab",
+  "Ahora va la controladora. Buscá la silueta sobre los separadores."
+ ],
+ "receptor": [
+  "luz_lab",
+  "Ese es el receptor. Después viene su cable."
+ ],
+ "lista": [
+  "luz_lab",
+  "Terminó la carga."
+ ],
+ "perfil": [
+  "luz_lab",
+  "Elegí un perfil y probá el encendido en el simulador."
+ ],
+ "apagado": [
+  "luz_lab",
+  "Está apagado el soldador."
+ ],
+ "flux": [
+  "luz_lab",
+  "Abrí el frasquito de flux y tocá la resina con la punta."
+ ],
+ "riesgo": [
+  "luz_lab",
+  "¡Levantá el soldador! Al soporte."
+ ],
+ "test": [
+  "luz_lab",
+  "Antes de seguir, poné el tester en continuidad."
+ ],
+ "bip_r": [
+  "luz_lab",
+  "En ese cable, sí. Entre dos contactos que van separados, ojo."
+ ],
+ "aislar": [
+  "luz_lab",
+  "Ahora cambia la prueba. Entre estos pares buscamos silencio."
+ ],
+ "corto": [
+  "luz_lab",
+  "Hay un corto. No conectes la batería."
+ ],
+ "bateria_seria": [
+  "luz_lab",
+  "Pará. Desconectá la batería antes de seguir."
+ ],
+ "paso_016": [
+  "luz_lab",
+  "Pasamos al chasis. Arrancá con el primer tornillo."
+ ],
+ "paso_024": [
+  "luz_lab",
+  "Arrancá con el primer separador del chasis."
+ ],
+ "paso_036": [
+  "luz_lab",
+  "Primer tornillo de motor. Cambiá a la hexagonal de uno y medio."
+ ],
+ "paso_045": [
+  "luz_lab",
+  "Vamos por el décimo tornillo de motor."
+ ],
+ "paso_052": [
+  "luz_lab",
+  "Ahora va la placa de los motores. Fijate cómo queda entre los brazos."
+ ],
+ "paso_056": [
+  "luz_lab",
+  "Soldá la be del uno. Cuidá la distancia con la A."
+ ],
+ "paso_060": [
+  "luz_lab",
+  "Para la A del segundo motor, fijate en el aro verde."
+ ],
+ "paso_067": [
+  "luz_lab",
+  "Separá la be del tercer mazo y llevala a su contacto."
+ ],
+ "paso_070": [
+  "luz_lab",
+  "Uní la ce del motor tres con su contacto."
+ ],
+ "paso_076": [
+  "luz_lab",
+  "Soldá la ce del cuarto motor y pasamos a sujetar los cables."
+ ],
+ "paso_085": [
+  "luz_lab",
+  "Separá el positivo de alimentación. Buscá el signo más."
+ ],
+ "paso_088": [
+  "luz_lab",
+  "Soldá el negativo. Después vamos a medir."
+ ],
+ "paso_094": [
+  "luz_lab",
+  "Acomodá la controladora sobre los cuatro separadores."
+ ],
+ "paso_100": [
+  "luz_lab",
+  "Buscá la pieza que dice puente y apoyala en la guía."
+ ],
+ "paso_110": [
+  "luz_lab",
+  "Fijá el soporte con la hexagonal de dos."
+ ],
+ "paso_117": [
+  "luz_lab",
+  "Cuando termine la carga, llevá la batería a la guía."
+ ],
+ "medir_001": [
+  "luz_lab",
+  "Motor uno, cable A. Medí de punta a contacto."
+ ],
+ "medir_006": [
+  "luz_lab",
+  "Cerrá el segundo grupo con la ce."
+ ],
+ "medir_010": [
+  "luz_lab",
+  "Motor cuatro. Verificá la continuidad de la A."
+ ],
+ "medir_013": [
+  "luz_lab",
+  "Medí el positivo de alimentación de extremo a extremo."
+ ],
+ "medir_015": [
+  "luz_lab",
+  "Cambiamos a aislamiento. Compará la A y la be del uno."
+ ],
+ "medir_018": [
+  "luz_lab",
+  "Seguí con be y ce del segundo."
+ ],
+ "medir_023": [
+  "luz_lab",
+  "Última prueba del simulador. Medí entre positivo y negativo."
+ ],
+ "practica": [
+  "luz_lab",
+  "Para practicar, elegí la controladora, el transmisor de video o la placa de los motores."
+ ],
+ "altura": [
+  "luz_lab",
+  "Ahí estás midiendo altura. Para probar los cables, pasá a continuidad."
+ ],
+ "sin_guardar": [
+  "luz_lab",
+  "Ojo, esta vez no se pudo guardar la partida."
+ ],
+ "error_partida": [
+  "luz_lab",
+  "No se pudo abrir la partida que estaba guardada acá."
+ ],
+ "check": [
+  "luz_lab",
+  "Hasta que termines las mediciones, el armado queda en pausa."
+ ],
+ "off": [
+  "luz_lab",
+  "Se apagó la luz. Podés cambiar el perfil y volver a probar."
+ ],
+ "bateria": [
+  "mora_en_vivo",
+  "Te quedó la batería con la correa, ahí al costado."
+ ],
+ "saludo": [
+  "mora_en_vivo",
+  "Buenas, gente. Hoy se arma hasta el último tornillito."
+ ],
+ "cubierta": [
+  "mora_en_vivo",
+  "Gente, estamos cerrando el chasis. ¡Miren lo que quedó eso!"
+ ],
+ "fin": [
+  "mora_en_vivo",
+  "Pará, dejalo ahí un segundo. ¡Miren lo que armamos!"
+ ],
+ "cierre": [
+  "mora_en_vivo",
+  "Bueno, chat… ¿quién se anima a armar el próximo?"
+ ],
+ "soporte_iron": [
+  "mora_en_vivo",
+  "Ahí está. Ahora sí respiro."
+ ],
+ "paso": [
+  "mora_en_vivo",
+  "¡Veintitrés de veintitrés, chat! Seguimos."
+ ],
+ "orden": [
+  "mora_en_vivo",
+  "Ah, mirá, había una mesa abajo de todo eso."
+ ],
+ "dejalo": [
+  "mora_en_vivo",
+  "Che, dejalo que haga tranqui, así aprende."
+ ],
+ "freno": [
+  "mora_en_vivo",
+  "A ver, los seis que están agarrando el mouse desde casa, suelten."
+ ],
+ "mate_r": [
+  "mora_en_vivo",
+  "Yo vine a saludar hace media hora. Acá sigo."
+ ],
+ "paso_005": [
+  "mora_en_vivo",
+  "Uno más y tenemos la equis completa."
+ ],
+ "paso_011": [
+  "mora_en_vivo",
+  "Cuarto tornillo y ya hiciste la mitad de este refuerzo."
+ ],
+ "paso_020": [
+  "mora_en_vivo",
+  "Chat, lleven la cuenta. Este es el quinto."
+ ],
+ "paso_028": [
+  "mora_en_vivo",
+  "Ya pasamos la mitad cuando pongas el quinto."
+ ],
+ "paso_040": [
+  "mora_en_vivo",
+  "Ya van cuatro. ¿Vamos por el quinto?"
+ ],
+ "paso_048": [
+  "mora_en_vivo",
+  "Trece, gente. Quedan cuatro contando este."
+ ],
+ "paso_071": [
+  "mora_en_vivo",
+  "Último mazo de motor, gente. Arrancamos por la A."
+ ],
+ "paso_080": [
+  "mora_en_vivo",
+  "Con el cuarto ya llevamos media tanda."
+ ],
+ "paso_108": [
+  "mora_en_vivo",
+  "Con la segunda ya parece un bichito."
+ ],
+ "paso_115": [
+  "mora_en_vivo",
+  "Última mirada adentro, chat. Vamos a poner la tapa."
+ ],
+ "paso_122": [
+  "mora_en_vivo",
+  "¡Cuarta! Nadie cante victoria, que faltan las tuercas."
+ ],
+ "guardar": [
+  "mora_en_vivo",
+  "Listo, quedó guardado en este navegador."
+ ],
+ "reinicio": [
+  "mora_en_vivo",
+  "Si querés volver al armado anterior, fijate en el historial."
+ ],
+ "facil": [
+  "mora_en_vivo",
+  "Vamos por grupos, así vemos cómo encaja todo."
+ ],
+ "chat3": [
+  "mora_en_vivo",
+  "Gus, ¿otra vez con la taza arriba de la mesa?"
+ ],
+ "chat7": [
+  "mora_en_vivo",
+  "Juan, todavía estamos esperando que te sientes arriba de las manos."
+ ],
+ "motores": [
+  "nico_sin_hd",
+  "¡Ahora sí! Con los motores ya tiene pinta de dron."
+ ],
+ "punta2": [
+  "nico_sin_hd",
+  "Una vez hice medio armado con la punta equivocada. Medio, porque después no salió más."
+ ],
+ "motor": [
+  "nico_sin_hd",
+  "Qué lindo ese motor. ¿Se ve el cobre si acercás?"
+ ],
+ "ojo": [
+  "nico_sin_hd",
+  "Ah, bueno, ahora nos está mirando."
+ ],
+ "espera": [
+  "nico_sin_hd",
+  "Uy, nos ganó el cargador. ¿Cuánto le falta?"
+ ],
+ "usb": [
+  "nico_sin_hd",
+  "¿Y si lo conectamos a la compu por USB?"
+ ],
+ "quemada2": [
+  "nico_sin_hd",
+  "Bueno, ya sabemos de quién es esa alfombrilla."
+ ],
+ "lupa2": [
+  "nico_sin_hd",
+  "Ah, pará. ¡Yo estaba mirando el de al lado!"
+ ],
+ "bip": [
+  "nico_sin_hd",
+  "¿Ese pitido es bueno?"
+ ],
+ "recorte": [
+  "nico_sin_hd",
+  "¡Entró en la latita! Dos puntos."
+ ],
+ "manos": [
+  "nico_sin_hd",
+  "Te duró tres segundos, Juan."
+ ],
+ "bateria_alerta": [
+  "nico_sin_hd",
+  "Mmm… ¡desconectá la batería o vuela todo!"
+ ],
+ "mate": [
+  "nico_sin_hd",
+  "¿Soy el único que se hizo un mate y se quedó mirando?"
+ ],
+ "paso_004": [
+  "nico_sin_hd",
+  "¡Ya parece una hélice gigante! Dale con el tercero."
+ ],
+ "paso_012": [
+  "nico_sin_hd",
+  "Yo pensé que eran cuatro. Bueno, vamos por el quinto."
+ ],
+ "paso_021": [
+  "nico_sin_hd",
+  "¡Seis! Estoy contando hasta los que se me caerían a mí."
+ ],
+ "paso_030": [
+  "nico_sin_hd",
+  "Séptimo. ¿Alguien más los está contando en voz alta?"
+ ],
+ "paso_034": [
+  "nico_sin_hd",
+  "El tercero ya lo pondría yo… creo."
+ ],
+ "paso_044": [
+  "nico_sin_hd",
+  "Noveno. Yo a esta altura ya estaría buscando uno abajo de la mesa."
+ ],
+ "paso_063": [
+  "nico_sin_hd",
+  "¡Ya le agarré la lógica! Falta sacar la ce del dos."
+ ],
+ "paso_081": [
+  "nico_sin_hd",
+  "Van cinco con este. ¿Cuántos trae la bolsita?"
+ ],
+ "paso_101": [
+  "nico_sin_hd",
+  "¿Ese chiquitito es el receptor? A ver cómo queda."
+ ],
+ "paso_112": [
+  "nico_sin_hd",
+  "¡Ahora el lente! Quiero ver cómo queda de frente."
+ ],
+ "paso_125": [
+  "nico_sin_hd",
+  "Tercera. Chat, por favor, que aparezca la última."
+ ],
+ "practica_ok": [
+  "nico_sin_hd",
+  "¡Esa salió redondita! A ver otra."
+ ],
+ "foco": [
+  "nico_sin_hd",
+  "¡Ah, ahí lo veo! Desde lejos parecía un puntito."
+ ],
+ "chat1": [
+  "nico_sin_hd",
+  "¿A ustedes también les sobra siempre un tornillo?"
+ ],
+ "chat5": [
+  "nico_sin_hd",
+  "Yo recién caigo en que esas rayitas son caminos."
+ ],
+ "camara": [
+  "vale_macro",
+  "Mirá el frente. Ahí encajan la cámara y las antenas."
+ ],
+ "refuerzo": [
+  "vale_macro",
+  "Ahí abajo te falta el refuerzo."
+ ],
+ "hex15": [
+  "vale_macro",
+  "La de uno y medio. Esa chiquita."
+ ],
+ "bit": [
+  "vale_macro",
+  "Ahí sí, calza justo."
+ ],
+ "motor_fin": [
+  "vale_macro",
+  "Cuatro motores. Ahora mirá el centro."
+ ],
+ "pad": [
+  "vale_macro",
+  "Ahí quedó el cobre sobre el contacto."
+ ],
+ "placa_sep": [
+  "vale_macro",
+  "Dejá ese espacio entre las dos placas."
+ ],
+ "disipador": [
+  "vale_macro",
+  "Falta fijar el disipador."
+ ],
+ "precinto_placa": [
+  "vale_macro",
+  "Mirá la guía del precinto, al costado de la placa."
+ ],
+ "coax": [
+  "vale_macro",
+  "Seguí la curva que marca la guía."
+ ],
+ "fijar": [
+  "vale_macro",
+  "Ahí tenés el agujerito del soporte."
+ ],
+ "lente": [
+  "vale_macro",
+  "Falta el lente. Mirá de frente."
+ ],
+ "protector": [
+  "vale_macro",
+  "La almohadilla va entre la placa y la batería."
+ ],
+ "velcro": [
+  "vale_macro",
+  "Te falta pasarle la correa."
+ ],
+ "lejos": [
+  "vale_macro",
+  "El estaño quedó lejos. Traelo al lado de la placa."
+ ],
+ "limpia": [
+  "vale_macro",
+  "Ahí volvió el brillo."
+ ],
+ "union": [
+  "vale_macro",
+  "Qué linda quedó esa gotita."
+ ],
+ "lupa": [
+  "vale_macro",
+  "Mové el aro de la lupa hasta que veas el contacto."
+ ],
+ "abierto": [
+  "vale_macro",
+  "Te da abierto. Mirá si ya soldaste esa punta."
+ ],
+ "malla": [
+  "vale_macro",
+  "Se juntaron los dos contactos. Sacá el puente con la malla."
+ ],
+ "arriba": [
+  "vale_macro",
+  "Un pelín más arriba."
+ ],
+ "abajo": [
+  "vale_macro",
+  "Bajá un poquito."
+ ],
+ "quieto": [
+  "vale_macro",
+  "Ahí… soltalo."
+ ],
+ "sombra": [
+  "vale_macro",
+  "Desde este ángulo te lo tapa la mano."
+ ],
+ "paso_003": [
+  "vale_macro",
+  "Ahora el segundo. Mirá dónde coincide el borde."
+ ],
+ "paso_007": [
+  "vale_macro",
+  "El otro refuerzo va en la marca que te queda."
+ ],
+ "paso_010": [
+  "vale_macro",
+  "Para el tercero mirá el centro del agujerito."
+ ],
+ "paso_015": [
+  "vale_macro",
+  "El octavo cierra esta tanda."
+ ],
+ "paso_019": [
+  "vale_macro",
+  "Cuarto del chasis. Ahí, sobre la marca."
+ ],
+ "paso_025": [
+  "vale_macro",
+  "El segundo va parado sobre la base."
+ ],
+ "paso_029": [
+  "vale_macro",
+  "Buscá la marca del sexto en la base."
+ ],
+ "paso_033": [
+  "vale_macro",
+  "Segundo motor. Mirá el centro de la campana."
+ ],
+ "paso_038": [
+  "vale_macro",
+  "Tercero. Alineá los dos aros."
+ ],
+ "paso_041": [
+  "vale_macro",
+  "El sexto va justo en la marca nueva."
+ ],
+ "paso_047": [
+  "vale_macro",
+  "Doce. Apoyalo bien al centro."
+ ],
+ "paso_051": [
+  "vale_macro",
+  "Dieciséis. Un ajuste más y terminamos con estos."
+ ],
+ "paso_054": [
+  "vale_macro",
+  "Acercá el soldador al contacto A del motor uno."
+ ],
+ "paso_057": [
+  "vale_macro",
+  "Queda la ce del primer mazo. Traela hasta la placa."
+ ],
+ "paso_061": [
+  "vale_macro",
+  "Ahora separá la be del motor dos."
+ ],
+ "paso_064": [
+  "vale_macro",
+  "La ce del segundo está lista para soldar."
+ ],
+ "paso_068": [
+  "vale_macro",
+  "Soldá la be del tres. Mirá el espacio que queda al lado."
+ ],
+ "paso_072": [
+  "vale_macro",
+  "La A del cuarto ya está en posición. Ahora soldá."
+ ],
+ "paso_075": [
+  "vale_macro",
+  "Queda una puntita suelta. La ce del cuatro."
+ ],
+ "paso_079": [
+  "vale_macro",
+  "Tercer precinto. Mirá por dónde abraza los cables."
+ ],
+ "paso_084": [
+  "vale_macro",
+  "Último precinto de los brazos. Ahí quedó prolijo."
+ ],
+ "paso_087": [
+  "vale_macro",
+  "Ahora el negativo. Seguí la marca del menos."
+ ],
+ "paso_090": [
+  "vale_macro",
+  "Volvemos al montaje. Primer separador de placa."
+ ],
+ "paso_093": [
+  "vale_macro",
+  "El cuarto y ya queda lista la base de la controladora."
+ ],
+ "paso_097": [
+  "vale_macro",
+  "Segundo del disipador. Ahí se ve el agujerito."
+ ],
+ "paso_102": [
+  "vale_macro",
+  "Sujetá la placa con el precinto que falta."
+ ],
+ "paso_105": [
+  "vale_macro",
+  "El primer cable de antena sigue esa curva."
+ ],
+ "paso_111": [
+  "vale_macro",
+  "Acomodá la cámara en el soporte."
+ ],
+ "paso_114": [
+  "vale_macro",
+  "El otro tornillito lateral y queda fija la cámara."
+ ],
+ "paso_119": [
+  "vale_macro",
+  "Primera hélice. Alineá el centro con el eje."
+ ],
+ "paso_124": [
+  "vale_macro",
+  "Segunda tuerca. Centrada sobre el eje."
+ ],
+ "medir_002": [
+  "vale_macro",
+  "Ahora la be del uno. Una sonda en cada extremo."
+ ],
+ "medir_005": [
+  "vale_macro",
+  "Seguí con la be del dos. Escuchá el tester."
+ ],
+ "medir_008": [
+  "vale_macro",
+  "En el tres, pasá las puntas a la be."
+ ],
+ "medir_012": [
+  "vale_macro",
+  "Última de los motores. La ce del cuatro."
+ ],
+ "medir_016": [
+  "vale_macro",
+  "Ahora la be y la ce del mismo motor."
+ ],
+ "medir_019": [
+  "vale_macro",
+  "Pasá al tercero. Una punta en A y la otra en be."
+ ],
+ "medir_022": [
+  "vale_macro",
+  "Ahora entre la be y la ce del cuatro."
+ ],
+ "flux_ok": [
+  "vale_macro",
+  "Ahí tomó la resina. Ya podés volver a la placa."
+ ],
+ "repetido": [
+  "vale_macro",
+  "Ahí ya hay una gotita. Probá al lado."
+ ],
+ "sonda": [
+  "vale_macro",
+  "Te falta apoyar la otra punta."
+ ],
+ "chat4": [
+  "vale_macro",
+  "Me quedaría mirando esas pistas toda la tarde."
+ ]
+}

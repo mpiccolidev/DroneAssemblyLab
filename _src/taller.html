@@ -9,6 +9,17 @@
 <aside id="palette" hidden></aside>
 <aside hidden id="catalog"><b>Componentes</b><button data-item="WingFrente"><i data-lucide="layers"></i>Carbono</button><button data-item="FC"><i data-lucide="cpu"></i>Placa</button><button data-item="MotorFrente"><i data-lucide="cylinder"></i>Motor</button><button data-item="PropellerFrente"><i data-lucide="fan"></i>Hélice</button><button data-item="Bateria"><i data-lucide="battery-full"></i>Batería</button><button data-item="Velcro"><i data-lucide="link"></i>Velcro</button><button data-item="FrameInferior">Base</button><button data-item="FrameSuperior">Cubierta</button><button data-item="ESC">ESC</button><button data-item="VTX">Video</button><button data-item="CameraModule">Cámara</button><button data-item="Lens">Lente</button><button data-item="AntenaVTX">Antena</button><button data-item="TuercaMotor">Tuerca</button><button data-item="SeparadorFrame">Separador</button><button data-item="TornilloRefuerzo">Tornillo</button></aside>
 <article><button id="plus" title="Acercar"><i data-lucide="plus"></i></button><button id="minus" title="Alejar"><i data-lucide="minus"></i></button><hr><button id="reset" title="Centrar"><i data-lucide="focus"></i></button><button id="top" title="Desde arriba"><i data-lucide="scan"></i></button><hr><div class="arrows"><button title="Izquierda" data-pan="left"><i data-lucide="chevron-left"></i></button><button title="Arriba" data-pan="up"><i data-lucide="chevron-up"></i></button><button title="Derecha" data-pan="right"><i data-lucide="chevron-right"></i></button><button title="Abajo" data-pan="down"><i data-lucide="chevron-down"></i></button></div></article><style>
+@media(min-width:1000px){body .progress{left:calc(25% + 150px);width:150px}}
+@media(min-width:701px) and (max-width:999px){body .progress{left:50%;top:68px}}
+#guide b[hidden],#guide p[hidden]{display:none}
+
+#castSettings{position:relative;display:flex;align-items:center}
+#castSettings>div:not([hidden]){display:grid;gap:12px;position:absolute;top:44px;right:-70px;width:184px;padding:16px;background:#111c21fa;color:#f1f6f9;border:1px solid #ffffff29;box-shadow:0 12px 30px #0005;border-radius:14px;font:13px system-ui;z-index:40}
+#castSettings input{accent-color:#c5ff78;width:auto;height:auto}
+#castSettings label{display:flex;align-items:center;gap:8px}
+#castSettings #repeatLine{width:auto;background:#33454b;border-radius:8px;padding:6px;color:white;font-size:12px}
+#castSettings input[type=range]{width:100%}
+
 #diagnosis{position:fixed;inset:auto 72px 86px auto;transform:none;display:block;width:max-content;max-width:90vw;background:#101b20ed;color:#daefe8;padding:12px;border:1px solid #ffffff30;border-radius:15px;z-index:15;font:12px system-ui;pointer-events:auto}
 #diagnosis[hidden],#diagnosis button[hidden]{display:none}
 #diagnosis div{display:flex;align-items:center;gap:4px}#diagnosis output{display:block;white-space:pre-line;line-height:1.7;color:#ceff8a;margin:6px 0}

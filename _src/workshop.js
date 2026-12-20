@@ -1,3 +1,4 @@
+import {say} from './voices.js'
 import {upgrade} from './upgrade.js'
 import {batch} from './batch.js'
 import * as T from 'three'
@@ -137,7 +138,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   if(!placed.has(iron)||held===iron||!u.settings().heat)return
   const p=iron.localToWorld(new V(0,-1,0))
   if(p.y>.005)return
-  hint='¡Retirá el soldador de la mesa!'
+  hint='¡Retirá el soldador de la mesa!';say('riesgo')
   timeout=setTimeout(()=>{
    if(held===iron||!placed.has(iron)||!u.settings().heat)return
    practice.burns.push([p.x,.0021,p.z]);practice.points=Math.max(0,practice.points-15)

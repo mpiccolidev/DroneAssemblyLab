@@ -1,3 +1,4 @@
+import {respond} from './voices.js'
 import {furnish} from './interior.js'
 import {workshop} from './workshop.js'
 import {puzzle} from './puzzle.js'
@@ -79,7 +80,7 @@ root.traverse(o=>{
 game=puzzle({meshes,scene:s,commit,render:changed,notify:note})
 let mode='',timer,delay,drag,guide,target,selected
 ws=workshop({scene:s,camera:c,renderer:r,lab:t,game,cool,invalidate,targets:()=>root.visible?meshes:game.visible?game.targets():samples,notify:note,commit,mode:()=>mode,openPanel:setMode,render:changed})
-function note(v){$('#msg').hidden=false;$('#msg').textContent=v;clearTimeout(delay);delay=setTimeout(()=>$('#msg').hidden=true,2600)}
+function note(v){respond(v);$('#msg').hidden=false;$('#msg').textContent=v;clearTimeout(delay);delay=setTimeout(()=>$('#msg').hidden=true,2600)}
 function wake(){document.body.classList.remove('hide');clearTimeout(timer);timer=setTimeout(()=>{if(!mode&&!game.visible&&!ws.active&&!document.querySelector('button:hover'))document.body.classList.add('hide')},12000)}
 for(const e of ['pointermove','pointerdown','keydown','focusin'])window.addEventListener(e,wake)
 function setMode(v){

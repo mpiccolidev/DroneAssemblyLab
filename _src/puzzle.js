@@ -1,3 +1,4 @@
+import {narrate} from './voices.js'
 import {wiring} from './wiring.js'
 import {operations} from './operations.js'
 import {manual,notebook} from './display17.js'
@@ -192,8 +193,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   const help=['Tomá el chasis de la derecha y alinealo con la silueta.','Acercá los brazos al centro hasta que se ilumine la guía.','Ubicá los motores sobre los extremos de los brazos.','La electrónica está sobre la alfombrilla. Movela al centro.','Buscá la cámara y las antenas a la derecha.','Alineá la cubierta con la parte superior del conjunto.','La batería y el velcro están sobre la mesa, a la derecha.','Último conjunto. Alineá las hélices con los motores.']
   const b=current()
   const tip=done?(usb?(on?'Encendido simulado. LED activo.':'Elegí un perfil y probá el encendido virtual.'):'Conectá la notebook para probar el modelo virtual.'):!hard?help[index]:waiting()?'Iniciá la carga 6S y esperá a que termine.':b.check?'Usá el tester. Verificá los 14 cables y luego el aislamiento entre pares.':b.lead&&!b.pin?'Separá la punta ámbar del mazo y arrastrala al contacto verde.':b.pin?'Acercá el rollo abierto, calentá la punta y tomá flux. Usá ⌖ para apuntar al pin.':seated?'Elegí '+b.requires+' en el estuche y arrastrá el destornillador al aro verde.':'Arrastrá '+b.name+' desde la derecha hasta la guía verde.'
-  guide.querySelector('p').textContent=tip
-  guide.querySelector('b').textContent=['@dronero76','@juanFPV_mdz','@luz_lab'][index%3]
+  narrate(guide,group.visible,hard,index,b,seated,waiting(),usb,on,tip,circuit.next())
   manual(canvas.getContext('2d'),{title,index:group.visible?index:0,count:all.length,active:group.visible,done:done&&group.visible,mode:hard?'Realista':'Fácil',tip:group.visible?tip:'Elegí el modo de armado para ver el plano de cada pieza.',position:group.visible?b?.mid:null,charge:hard?chargeLabel()+' %':'6S',profile:usb?presets[profile]+(on?' · ON':' · OFF'):'USB-C desconectado'})
   texture.needsUpdate=true
  }

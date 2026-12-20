@@ -1,3 +1,4 @@
+import {say} from './voices.js'
 import * as T from 'three'
 const V=T.Vector3
 const center=b=>new T.Box3().setFromObject(b.items[0][0],true).getCenter(new V())
@@ -96,9 +97,12 @@ export function wiring(group,steps,commit,finish){
   if(index===checkpoint&&task>=0&&!passed.includes(task)&&closed===(task<14))passed.push(task)
   if(ready()&&index===checkpoint){meter.release();finish();return}
   draw()
+  if(short)say('corto')
+  else if(!closed&&task>=0&&task<14)say('abierto')
  }
  const pos=n=>n<14?lines[n].from:lines[n-14].pad
  return {
+  next:()=>trials.findIndex((_,i)=>!passed.includes(i)),
   connect(m){meter=m},reset,probe,ready,checkpoint,
   hit(ray){
    if(!active||!mode())return
