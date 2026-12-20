@@ -3,7 +3,7 @@ import clips from './voices.json'
 const easy=['inicio','brazos','motores','electronica','camara','tapa','bateria','helices']
 const alerts=new Set(['corto','riesgo','quemada'])
 const reactions=[
- ['Punta incompatible','punta'],['Fuera del objetivo','aro'],['Alineá los centros','respiro'],
+ ['Fuera del objetivo','aro'],['Alineá los centros','respiro'],
  ['Balanceo virtual','carga_inicio'],['Batería lista','lista'],['ESC verificado','paso'],
  ['Arrastrá el aro','lupa'],['Mesa dañada','quemada'],['Al soporte','soporte_boton'],
  ['En soporte','soporte_iron'],['Flux en la punta','flux_ok'],['Punta limpia','limpia'],
@@ -77,7 +77,18 @@ export function say(id){
  if(alerts.has(current)&&!alerts.has(id))return
  play(id)
 }
+let screw=null
 export function respond(message){
+ if(screw&&active){
+  if(message.startsWith('Punta incompatible')){
+   if(!screw.warned){screw.warned=true;say(screw.bit)}
+   return
+  }
+  if(/^(Fuera del objetivo|Apuntá al aro|Alineá los centros)/.test(message)){
+   if(++screw.misses===2)say(screw.seated?'aro':'respiro')
+   return
+  }
+ }
  const match=reactions.find(([prefix])=>message.startsWith(prefix))
  if(match)say(match[1])
 }
@@ -89,9 +100,15 @@ export function narrate(node,visible,hard,index,b,seated,waiting,usb,on,help,mea
  const key=[visible,hard,index,id].join('/')
  if(state===key){paint();return}
  state=key;stop();clearTimeout(idle);base=id;paint()
+ screw=null
  if(!active||document.hidden)return
+ // Keep screw instructions available on demand without narrating every fastener.
+ if(hard&&b?.bit!==undefined){
+  screw={bit:seated?id:null,seated,warned:false,misses:0}
+  return
+ }
  pending=setTimeout(()=>play(id),b?.check?600:240)
  if(b&&!b.check&&!b.pin&&!waiting)idle=setTimeout(()=>{
-  if(!current&&!document.hidden)say((b.bit!==undefined?['chat1','chat6']:['mate','chat6'])[topic++%2])
+  if(!current&&!document.hidden)say(['mate','chat6'][topic++%2])
  },45000)
 }

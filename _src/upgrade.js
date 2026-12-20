@@ -201,33 +201,51 @@ export function upgrade(room,scene,cool,render,notify){
  scene.add(beam,beam.target)
  const tipMaterial=mat(0xc4b9aa,.57,.31)
  get('FX_heat').traverse(o=>{if(o.isMesh)o.material=tipMaterial})
- let burst=0
- const originSmoke=new V()
- function plume(p){originSmoke.copy(p);burst=performance.now()+950}
+ // Keep the source fixed at the joint even when the iron moves away.
+ const emissions=[]
+ function plume(p,kind='joint'){
+  if(level<.2)return
+  const duration=kind==='joint'?540:kind==='flux'?225:300
+  const power=kind==='joint'?1:kind==='flux'?.54:.32
+  const start=performance.now()
+  emissions.push({p:p.clone(),start,duration,power,next:start})
+  effects()
+ }
  function stain(f){tipMaterial.color.setHex(0xc4b9aa).lerp(new T.Color(0x151313),f)}
  const haze=document.createElement('canvas');haze.width=haze.height=64
  const ctx=haze.getContext('2d'),grad=ctx.createRadialGradient(32,32,0,32,32,32)
  grad.addColorStop(0,'#e1e6f9');grad.addColorStop(1,'#e1e6f900');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64)
  const puff=new T.CanvasTexture(haze)
- const count=28
+ const count=112
  const geo=new T.BufferGeometry()
  const centers=new T.BufferAttribute(new Float32Array(count*3),3)
  const life=new T.BufferAttribute(new Float32Array(count),1)
  geo.setAttribute('position',centers);geo.setAttribute('age',life)
+ const density=new T.BufferAttribute(new Float32Array(count),1)
+ geo.setAttribute('density',density)
  const vapour=new T.ShaderMaterial({
-  uniforms:{opacity:{value:0},cloud:{value:puff}},
-  vertexShader:`attribute float age;varying float strength;
+  uniforms:{cloud:{value:puff}},
+  vertexShader:`attribute float age;attribute float density;varying float strength;
   void main(){vec4 p=modelViewMatrix*vec4(position,1.0);
    gl_Position=projectionMatrix*p;
-   gl_PointSize=clamp((4.1+age*19.0)/max(.08,-p.z),1.,65.);
-   strength=pow(max(0.,sin(age*3.14159)),.65);}`,
-  fragmentShader:`uniform sampler2D cloud;uniform float opacity;varying float strength;
-  void main(){gl_FragColor=vec4(vec3(.9,.95,1.),texture2D(cloud,gl_PointCoord).a*strength*opacity);}`,
+   gl_PointSize=clamp(((4.0+age*32.0)*(.65+density*2.))/max(.08,-p.z),1.,112.);
+   strength=density*smoothstep(0.,.09,age)*pow(1.-age,1.6);}`,
+  fragmentShader:`uniform sampler2D cloud;varying float strength;
+  void main(){gl_FragColor=vec4(vec3(.96,.97,1.),texture2D(cloud,gl_PointCoord).a*strength);}`,
   transparent:true,depthWrite:false
  })
  const smoke=new T.Points(geo,vapour);smoke.visible=false;smoke.frustumCulled=false;scene.add(smoke)
- let tail=0,wasOut=false
- const lastTip=new V(),particle=new V()
+ smoke.name='Vapor de soldadura'
+ const pool=Array.from({length:count},()=>({p:new V(),end:0}))
+ let cursor=0,nextTip=0
+ function emit(p,now,power){
+  const a=pool[cursor++%count],hot=Math.min(1,level/5)
+  a.p.copy(p);a.p.y+=.0008
+  a.start=now;a.duration=920+Math.random()*420;a.end=now+a.duration
+  a.speed=.093+.056*hot+Math.random()*.019
+  a.phase=Math.random()*6.28
+  a.density=power*(.64+.36*hot)
+ }
  function animate(){
   if(document.hidden)return
   const now=performance.now(),t=now/1000
@@ -235,32 +253,42 @@ export function upgrade(room,scene,cool,render,notify){
   level+=Math.sign(heat-level)*Math.min(Math.abs(heat-level),dt*(heat>level?1.25:.68))
   const text=level===0&&!heat?'SLEEP':(heat?'L'+heat:'OFF')+' '+Math.round(level*20)+'%'
   if(text!==lastReadout){screen.print(text);lastReadout=text}
-  if(!timer&&level===heat&&(!heat||iron.parent!==scene)&&now>=burst&&now>=tail&&(!heat||!wasOut))clearInterval(fxTimer)
   if(timer)rotor.rotation.z=(t*3.6)%(Math.PI*2)
   foliage.forEach(([o,a],i)=>o.rotation.z=a+(timer?.075*Math.sin(t*4+i*.53):0))
   const tip=iron.localToWorld(new V(0,-1,0)),vent=fan.localToWorld(new V(0,0,2))
-  const out=iron.parent===scene,white=now<burst
-  if(wasOut&&!out&&level>.2)tail=now+680
-  wasOut=out
-  if(out)lastTip.copy(tip)
-  smoke.visible=(level>.2&&out)||white||now<tail
-  if(smoke.visible){
-   vapour.uniforms.opacity.value=white?.22:(.023+.010*level)*(out?1:Math.max(0,(tail-now)/680))
-   for(let i=0;i<count;i++){
-    const f=(i/count+t*.58)%1
-    particle.copy(white?originSmoke:lastTip)
-    if(timer)particle.lerp(vent,f**1.6)
-    particle.y+=timer?.038*Math.sin(f*Math.PI):f*.148
-    particle.x+=.012*f*Math.sin(f*10+t*3)+.002*Math.sin(f*16-t)
-    centers.setXYZ(i,particle.x,particle.y,particle.z);life.setX(i,f)
-   }
-   centers.needsUpdate=life.needsUpdate=true
+  const out=iron.parent===scene&&level>.2
+  if(out&&now>=nextTip){
+   if(!emissions.length)emit(tip,now,.009+.003*level)
+   nextTip=now+55
   }
+  for(let i=emissions.length-1;i>=0;i--){
+   const e=emissions[i]
+   while(e.next<=now&&e.next<e.start+e.duration){
+    const f=(e.next-e.start)/e.duration
+    emit(e.p,e.next,.31*e.power*(1-.75*f))
+    e.next+=15
+   }
+   if(now>=e.start+e.duration)emissions.splice(i,1)
+  }
+  let live=0
+  const step=Math.min(dt,.08)
+  for(const a of pool){
+   if(now>=a.end)continue
+   const age=(now-a.start)/a.duration,p=a.p
+   p.y+=step*a.speed
+   p.x+=step*(.018+age*.060)*(Math.sin(6*t-age*10)+.45*Math.sin(a.phase))
+   p.z+=step*(.007+age*.029)*Math.cos(4*t-age*7+a.phase)
+   if(timer)p.lerp(vent,1-Math.exp(-step*age*6))
+   centers.setXYZ(live,p.x,p.y,p.z);life.setX(live,age);density.setX(live,a.density);live++
+  }
+  smoke.visible=live>0;geo.setDrawRange(0,live)
+  if(live)centers.needsUpdate=life.needsUpdate=density.needsUpdate=true
   render(false)
+  if(!timer&&level===heat&&!out&&!live&&!emissions.length){clearInterval(fxTimer);fxTimer=null}
  }
  function effects(){
-  clearInterval(fxTimer);animate()
-  if(timer||level!==heat||(heat&&iron.parent===scene)||performance.now()<Math.max(burst,tail))fxTimer=setInterval(animate,40)
+  if(!fxTimer)fxTimer=setInterval(animate,32)
+  animate()
  }
  function settings(){return {heat,angle,pitch,mode}}
  function apply(state={}){
