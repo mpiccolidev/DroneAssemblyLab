@@ -19,7 +19,7 @@ export function laptop(pc,render,save){
  function load(){
   if(loaded)return
   loaded=true
-  new GLTFLoader().load('./laptop/l410.glb',({scene})=>{
+  new GLTFLoader().load('./laptop/thinkpad-l410.glb',({scene})=>{
    const bounds=new T.Box3().setFromObject(scene,true)
    const center=bounds.getCenter(new T.Vector3())
    scene.scale.setScalar(.0104)
@@ -99,3 +99,4 @@ export function laptop(pc,render,save){
   if(visible){load();screen()}
  }}
 }
+
