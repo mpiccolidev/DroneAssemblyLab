@@ -1,3 +1,4 @@
+import {finishJoint} from './solder20.js'
 import {straps,terminals,wrap} from './benchParts.js'
 import {narrate} from './voices.js'
 import {wiring} from './wiring.js'
@@ -6,7 +7,31 @@ import {laptop} from './config.js'
 import {manual} from './display17.js'
 import * as T from 'three'
 const $=q=>document.querySelector(q)
+// studio05 has one set of four bottom-up fasteners per arm.
+// Align the shoulder before cloning the reference into either assembly mode.
+function seatMotorBolts(meshes){
+ const arms=meshes.filter(m=>/^Wing/.test(m.name)).map(m=>new T.Box3().setFromObject(m,true))
+ for(const m of meshes.filter(o=>/^TornillosMotor/.test(o.name))){
+  const center=new T.Box3().setFromObject(m,true).getCenter(new T.Vector3())
+  const arm=arms.find(a=>a.min.x<center.x&&center.x<a.max.x&&a.min.z<center.z&&center.z<a.max.z)
+  if(!arm)continue
+  const attr=m.geometry.attributes.position,v=new T.Vector3()
+  const levels=Array.from({length:attr.count},(_,i)=>v.fromBufferAttribute(attr,i).applyMatrix4(m.matrixWorld).y).sort((a,b)=>a-b)
+  // The longest span between rings is the straight shank.
+  let gap=0,shoulder
+  for(let i=1;i<levels.length;i++){
+   const span=levels[i]-levels[i-1]
+   if(span>gap){gap=span;shoulder=levels[i-1]}
+  }
+  if(!gap)continue
+  const origin=m.getWorldPosition(v)
+  origin.y+=arm.min.y-shoulder
+  m.position.copy(m.parent.worldToLocal(origin))
+  m.updateMatrixWorld(true)
+ }
+}
 export function puzzle({meshes,scene,commit,render,notify}){
+ seatMotorBolts(meshes)
  const group=new T.Group(),bins=new Map(),plane=new T.Plane(new T.Vector3(0,1,0),0)
  group.visible=false;scene.add(group)
  const offset=new T.Vector3(),cursor=new T.Vector3(),size=.51
@@ -145,14 +170,15 @@ export function puzzle({meshes,scene,commit,render,notify}){
   drag=false;show();commit()
  }
  $('#difficulty').onclick=changeMode
- const target=()=>hard&&group.visible&&current()&&(current().pin||seated)?current():null
+ const redo=()=>hard&&group.visible?circuit.repair:null
+ const target=()=>redo()||(hard&&group.visible&&current()&&(current().pin||seated)?current():null)
  function toolHit(ray,iron){
   const b=target()
   if(!b||iron!==b.pin)return
   const d=ray.ray.distanceToPoint(b.mid)
   const bridge=b.pin&&!b.aux?circuit.bridge(b,ray):-1
   if(bridge<0&&d>(b.pin?.0021:.006))return
-  return {bridge,point:b.mid.clone(),operation:b,object:b.part.children[0]}
+  return {bridge,offset:d,point:b.mid.clone(),operation:b,object:b.part.children[0]}
  }
  function fasten(hit,bit){
   const b=target()
@@ -161,7 +187,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   else if(bit!==b.bit)notify('Punta incompatible · Usá '+b.requires)
   else{
    fit(false)
-   const start=performance.now(),pivot=b.mid,axis=b.name.includes('lateral')?new T.Vector3(1,0,0):new T.Vector3(0,1,0)
+   const start=performance.now(),pivot=b.mid,axis=b.order===7?new T.Vector3(0,-1,0):b.name.includes('lateral')?new T.Vector3(1,0,0):new T.Vector3(0,1,0)
    function tighten(t){
     const left=T.MathUtils.clamp(1-(t-start)/420,0,1)
     b.part.quaternion.setFromAxisAngle(axis,Math.PI*4*left)
@@ -174,10 +200,16 @@ export function puzzle({meshes,scene,commit,render,notify}){
   }
   return false
  }
- function solder(hit){
+ function solder(hit,q={kind:'good',dose:2}){
   const b=target()
   if(!b?.pin||hit?.operation!==b)return false
-  circuit.fault(hit.bridge);fit(false)
+  const retry=redo()
+  if(b.aux){
+   finishJoint(b,q)
+   if(!['good','heavy'].includes(q.kind)){b.part.visible=true;return 'retry'}
+  }else hit.shorted=circuit.record(b,q,hit.bridge)
+  if(retry)show()
+  else fit(false)
   const origin=b.mid.clone(),dot=new T.Mesh(new T.SphereGeometry(.00135,12,8),b.part.children[0].material)
   dot.position.copy(origin);dot.position.y+=.00055;dot.scale.y=.59
   b.part.add(dot)
@@ -223,7 +255,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   $('#profile').textContent=config.ok?'Configurado ✓':'Configurar';$('#power').textContent=on?'Apagar':'Encender'
   const help=['Tomá el chasis de la derecha y alinealo con la silueta.','Acercá los brazos al centro hasta que se ilumine la guía.','Ubicá los motores sobre los extremos de los brazos.','La electrónica está sobre la alfombrilla. Movela al centro.','Buscá la cámara y las antenas a la derecha.','Alineá la cubierta con la parte superior del conjunto.','La batería y el velcro están sobre la mesa, a la derecha.','Último conjunto. Alineá las hélices con los motores.']
   const b=current()
-  const tip=need()?'Abrí '+need()+' en Gaveteros y volvé a tocarlo para retirar la pieza.':done?(usb?(on?'Encendido simulado. LED activo.':'Abrí Configurar, guardá el perfil y verificá la controladora.'):'Conectá la notebook para probar el modelo virtual.'):!hard?help[index]:waiting()?'Iniciá la carga 6S y esperá a que termine.':b.check?'Usá el tester. Verificá los 14 cables y luego el aislamiento entre pares.':b.lead&&!b.pin?'Separá la punta ámbar del mazo y arrastrala al contacto verde.':b.pin?'Arrastrá el estaño del rollo al aro verde o usá Tomar estaño. Calentá el soldador y tomá flux.':seated?'Elegí '+b.requires+' en el estuche y arrastrá el destornillador al aro verde.':'Arrastrá '+b.name+' desde la derecha hasta la guía verde.'
+  const tip=redo()?'Volvé a soldar el contacto sin estaño y medilo otra vez.':need()?'Abrí '+need()+' en Gaveteros y volvé a tocarlo para retirar la pieza.':done?(usb?(on?'Encendido simulado. LED activo.':'Abrí Configurar, guardá el perfil y verificá la controladora.'):'Conectá la notebook para probar el modelo virtual.'):!hard?help[index]:waiting()?'Iniciá la carga 6S y esperá a que termine.':b.check?'Usá el tester. Verificá los 14 cables y luego el aislamiento entre pares.':b.lead&&!b.pin?'Separá la punta ámbar del mazo y arrastrala al contacto verde.':b.pin?'Arrastrá el estaño del rollo al aro verde o usá Tomar estaño. Calentá el soldador y tomá flux.':seated?'Elegí '+b.requires+' en el estuche y arrastrá el destornillador al aro verde.':'Arrastrá '+b.name+' desde la derecha hasta la guía verde.'
   narrate(guide,group.visible,hard,index,b,seated,waiting(),usb,on,tip,circuit.next())
   manual(canvas.getContext('2d'),{title,index:group.visible?index:0,count:all.length,active:group.visible,done:done&&group.visible,mode:hard?'Realista':'Fácil',tip:group.visible?tip:'Elegí el modo de armado para ver el plano de cada pieza.',position:group.visible?b?.mid:null,charge:hard?chargeLabel()+' %':'6S',profile:usb?presets[profile]+(on?' · ON':' · OFF'):'USB-C desconectado'})
   texture.needsUpdate=true
@@ -238,7 +270,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   for(const [i,b] of all.entries()){
    b.part.visible=i<index||i===index&&!b.pin&&!b.lead&&!waiting();b.ghost.visible=i===index
    b.part.position.copy(i===index&&!seated?b.start:new T.Vector3())
-   if(i===index&&seated)b.part.position.y+=.002
+   if(i===index&&seated)b.part.position.y+=b.order===7?-.002:.002
    if(!b.pin)for(const o of b.part.children)if(o.userData.source)o.material=o.userData.source.material
   }
   const b=current()
@@ -255,14 +287,20 @@ export function puzzle({meshes,scene,commit,render,notify}){
    ring.position.copy(b.mid);ring.scale.setScalar(b.lead?.41:b.pin?.49:b.radius<.01?1.12:1.33)
    stage.scale.setScalar(b.lead?.66:1);stage.position.copy(b.mid).add(b.start)
   }
+  if(redo()){
+   const pin=redo()
+   if(b)b.ghost.visible=false
+   pin.part.visible=false;pin.ghost.visible=true
+   ring.visible=true;stage.visible=false;ring.position.copy(pin.mid);ring.scale.setScalar(.43)
+  }
   $('#difficulty').textContent=hard?'Realista ⇄':'Fácil ⇄'
   $('#charge').hidden=!hard
   $('#useTool').hidden=!target()
   $('#useTool').classList.remove('active')
-  $('#useTool').textContent=b?.pin?'Tomar soldador':'Tomar destornillador'
+  $('#useTool').textContent=target()?.pin?'Tomar soldador':'Tomar destornillador'
   $('#focusPart').hidden=!hard||!b||!target()
   $('#tray').classList.toggle('used',!!(group.visible&&need()))
-  $('#step').textContent=need()?'Gaveteros → '+need()+' · '+b.name:b?.aux?(prep+1)+'/12 · '+b.name:b?(seated?'Ajustar · '+b.requires:b.name):'Modelo completo'
+  $('#step').textContent=redo()?'Resoldar · '+redo().lead.name:need()?'Gaveteros → '+need()+' · '+b.name:b?.aux?(prep+1)+'/12 · '+b.name:b?(seated?'Ajustar · '+b.requires:b.name):'Modelo completo'
   $('#fit').hidden=hard||!current()
   $('#replay').hidden=!index
   $('#buildInfo').hidden=!group.visible
@@ -287,7 +325,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   if(!group.visible)return false
   if(pc.visible&&ray.intersectObject(pc,true).length){if(usb)desk.open();else notify('Conectá el USB virtual para configurar');return true}
   if(hard&&ray.intersectObject(readout).length){charge();return true}
-  if(need()||!b||b.check||seated||b.pin||waiting())return false
+  if(redo()||need()||!b||b.check||seated||b.pin||waiting())return false
   if(!hard&&ray.intersectObject(b.ghost,true).length){fit();return true}
   if((b.lead||!ray.intersectObject(b.part,true).length)&&!(stage.visible&&ray.ray.distanceToPoint(stage.position)<.009))return false
   plane.constant=-(b.mid.y+b.start.y)
@@ -318,14 +356,15 @@ export function puzzle({meshes,scene,commit,render,notify}){
  }
  function limit(n){return Math.min(hard&&!circuit.ready()?circuit.checkpoint:all.length,Math.max(0,n||0))}
  show()
- return {need,inspect,trim,takeSupply,circuit,targets:()=>[...all,...aux].filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get tinTarget(){
+ return {get auxiliary(){return preparing()},need,inspect,trim,takeSupply,circuit,targets:()=>[...all,...aux].filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get tinTarget(){
+  if(redo())return redo()
   const b=current()
   if(preparing())return group.visible&&b.pin?b:null
   if(!hard||!group.visible||!b?.lead)return null
   if(b.pin)return b
   const next=all[index+1]
   return next?.pin&&next.lead===b.lead?next:null
- },get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return current()?.mid},device:()=>({prep,picked,cuts,config,resume,wiring:circuit.data(),usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){prep=d.prep||0;picked=d.picked||"";cuts=d.cuts||[];hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;
+ },get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return (redo()||current())?.mid},device:()=>({prep,picked,cuts,config,resume,wiring:circuit.data(),usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){prep=d.prep||0;picked=d.picked||"";cuts=d.cuts||[];hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;
  if(charging&&d.prep===undefined)charging=Date.now()-Math.min(600000,Math.max(0,Date.now()-charging)*10);
  other=d.other||{progress:0};usb=!!d.usb;on=!!d.on;profile=d.profile||0;config=d.config||{};on=on&&!!config.ok;circuit.restore(d.wiring)
  resume=d.resume||null

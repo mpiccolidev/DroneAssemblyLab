@@ -100,6 +100,11 @@ function view(model,build=false){
  root.position.z=-center.z+(model?-.085:0);root.visible=model;for(const a of samples)a.visible=!model&&!build
  document.body.classList.toggle('reference',model);selected=null;setMode('');reset();update()
 }
+$('#viewESC').onclick=()=>{
+ if(focused){reset();focused=false;return}
+ frameRoom(false);orbit.target.set(-.002,.011,.005)
+ c.position.copy(orbit.target).add(new T.Vector3(0,.091,.008));orbit.update();focused=true
+}
 $('#focusPart').onclick=()=>{
  if(focused){reset();focused=false;return}
  const p=game.focus;if(!p)return
@@ -205,7 +210,7 @@ function update(){
  $('#bar').value=types.size
  if(game.visible){
   game.show()
-  if(focused&&!game.operation)reset()
+  if(focused&&!game.operation&&!game.circuit.active)reset()
   else if(focused&&game.operation){orbit.target.copy(game.focus);c.position.copy(game.focus).add(new T.Vector3(.01,.099,.035));orbit.update()}
  }
  for(const btn of parts)btn.classList.toggle('used',types.has(btn.dataset.item))
@@ -307,7 +312,7 @@ if(!onBench){
  return
 }
 if(mode==='drawers'||mode==='parts')setMode('')
- if(mode!=='paint'&&!ws.lensHit(ray)&&game.begin(ray)){canvas.setPointerCapture(e.pointerId);e.stopImmediatePropagation();return}
+ if(mode!=='paint'&&!ws.pickingWick&&!ws.lensHit(ray)&&game.begin(ray)){canvas.setPointerCapture(e.pointerId);e.stopImmediatePropagation();return}
  const o=ray.intersectObjects(root.visible?meshes:game.visible?[]:samples,!root.visible)[0]?.object
  if(mode!=='paint'&&ws.begin(ray,e,o)){canvas.setPointerCapture(e.pointerId);e.stopImmediatePropagation();return}
 if(!o)return

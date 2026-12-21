@@ -1,3 +1,4 @@
+import {braid,evaluateJoint} from './solder20.js'
 import {scorch} from './benchParts.js'
 import {say} from './voices.js'
 import {upgrade} from './upgrade.js'
@@ -142,6 +143,65 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  const sponge=room.getObjectByName('Esponja'),socket=room.getObjectByName('iron_socket')
  let practice={points:100,dirt:0,burns:[],joints:[]},zone='',marks=[],hint='',timeout
  const hud=$('#practice')
+ const roll=room.getObjectByName('Malla_desoldante'),ribbon=braid(s,roll),wick=$('#wick')
+ const doseBtn=document.createElement('button')
+ doseBtn.id='dose20';doseBtn.title='Cantidad de estaño · tocá para cambiar'
+ wick.before(doseBtn)
+ let absorbed=null,absorbTimer
+ let dose=2,fluxLoads=0,heatStart=0,wickMode='',wickHit=null,wickEnd=null,wiggle=null
+ const updateDose=()=>doseBtn.textContent='Estaño · '+['','Poco','Normal','Mucho'][dose]
+ doseBtn.onclick=()=>{dose=dose%3+1;updateDose();commit()}
+ updateDose()
+ const viewESC=document.createElement('button')
+ viewESC.id='viewESC';viewESC.textContent='Ver ESC';wick.before(viewESC)
+ const cancel=document.createElement('button')
+ cancel.textContent='Cancelar';wick.after(cancel)
+ function wickUI(){
+  const allowed=game.circuit.available()&&!game.auxiliary
+  if(!allowed){wickMode='';wickHit=wickEnd=null}
+  wick.hidden=!allowed;cancel.hidden=!wickMode
+  doseBtn.hidden=!game.tinTarget||!!wickMode
+  viewESC.hidden=!!game.auxiliary
+  const text=wickMode==='aim'?'Elegí una gota':wickMode==='set'?(wickHit?.pair!==undefined?'Calentar puente':'Calentar gota'):wickMode==='heat'?'Tocá la malla':'Usar malla'
+  if(wick.textContent!==text)wick.textContent=text
+  ribbon(wickEnd||absorbed,!!absorbed&&!wickEnd)
+ }
+ function setWick(mode){
+  armed=feedTarget=null;wickMode=mode
+  if(!mode)wickHit=wickEnd=null
+  wickUI();render()
+ }
+ cancel.onclick=()=>setWick('')
+ wick.onclick=()=>{
+  if(!wickMode){setWick('aim');notify('Tocá la gota o el puente para desplegar la malla');say('v20_wick')}
+  else if(wickMode==='set')setWick('heat')
+  else setWick('')
+ }
+ function aimWick(ray){
+  wickHit=game.circuit.locate(ray)
+  const plane=new T.Plane(new V(0,1,0),-.011)
+  wickEnd=wickHit?.point||ray.ray.intersectPlane(plane,new V())
+  ribbon(wickEnd||absorbed,!!absorbed&&!wickEnd);render()
+ }
+ function heatWick(){
+  if(!u.settings().heat||u.level<1.85){hint='La malla necesita más calor';say('v20_coolwick');setWick('set');return}
+  if(!wickHit||!game.circuit.remove(wickHit)){setWick('');hint='Volvé a apuntar';return}
+  const bridge=wickHit.pair!==undefined
+  u.plume(wickHit.point,'tin');u.sound(530,.06)
+  practice.dirt=Math.min(1,practice.dirt+.12)
+  absorbed=wickHit.point.clone()
+  clearTimeout(absorbTimer);absorbTimer=setTimeout(()=>{absorbed=null;render()},440)
+  selectedPin='';setWick('');game.show()
+  hint=bridge?'Puente retirado · Volvé a medir':'Contacto libre · Volvé a soldarlo'
+  say(bridge?'v20_clear':'v20_redo')
+ }
+ let lastTalk=0
+ function react(id){
+  const now=performance.now()
+  if(lastTalk&&now-lastTalk<6500)return
+  lastTalk=now;say('v20_'+id)
+ }
+
  const charMap=scorch()
  function drawPractice(){
   for(const m of marks){s.remove(m);m.geometry.dispose();m.material.dispose()}
@@ -161,7 +221,10 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  function info(){
   const hot=u.settings().heat
   hud.hidden=!hot&&!placed.has(iron)&&!practice.burns.length&&!practice.joints.length
-  hud.querySelector('span').textContent=practice.points+' pts · '+(hint||(hot?'Punta '+Math.round(practice.dirt*100)+' % sucia':'En reposo'))
+  const heating=held===iron&&heatStart&&contact?.operation?.pin
+  const heatText=heating?'Contacto '+((performance.now()-heatStart)/1000).toFixed(1)+' s':game.circuit.cooling!==null?'Enfriando · no muevas el cable':hint==='Dejá enfriar la unión'?'Unión asentada':hint
+  const tip=hot?'L'+u.level.toFixed(1)+' · Punta '+Math.round(practice.dirt*100)+' % sucia':'En reposo'
+  hud.querySelector('span').textContent=practice.points+' pts · '+(heatText?heatText+' · ':'')+tip
   $('#dock').hidden=!placed.has(iron)
  }
  function dock(){
@@ -184,20 +247,28 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  function releaseIron(){
   hint=''
   if(zone==='socket'){putBack(iron);hint='En soporte'}
-  else if(zone==='flux'){if(!kit.state.coated&&contact)u.plume(contact.point,'flux');kit.state.coated=true;hint='Flux en la punta'}
-  else if(zone==='clean'){kit.state.coated=false;practice.dirt=0;hint='Punta limpia'}
+  else if(zone==='flux'){if(!kit.state.coated&&contact)u.plume(contact.point,'flux');fluxLoads=Math.min(3,fluxLoads+1);kit.state.coated=true;hint=fluxLoads>1?'Doble carga de flux':'Flux en la punta'}
+  else if(zone==='clean'){fluxLoads=0;kit.state.coated=false;practice.dirt=0;hint='Punta limpia';react('clean')}
   else if(contact){
    const p=contact.point,near=o=>placed.has(o)&&world(o).distanceTo(p)<.095
-   if(!u.settings().heat)hint='Soldador apagado'
+   if(contact.wicking)heatWick()
+   else if(!u.settings().heat)hint='Soldador apagado'
    else if(u.level<.5)hint='Calentando…'
    else if(contact.operation?.pin&&selectedPin!==contact.operation.name&&(!kit.state.feed||!near(tin)))hint='Tomá estaño y tocá el aro verde'
    else if(!contact.operation&&!kit.state.feed)hint='Tocá el rollo para sacar estaño'
    else if(!contact.operation&&!near(tin))hint='Falta estaño cerca'
    else if(contact.operation){
-    if(practice.dirt>=.95)hint='Limpiá la punta'
-    else if(!kit.state.coated)hint='Abrí el flux y tocá la resina con la punta'
-    else if(game.solder(contact)){
-     selectedPin='';u.plume(p);kit.state.coated=false;practice.dirt=Math.min(1,practice.dirt+.22);hint=game.tinTarget?.lead?'Unión lista · Ahora colocá el cable '+game.tinTarget.lead.name:'Unión realizada'
+    const flux=kit.state.coated?Math.max(1,fluxLoads):0
+    const q=evaluateJoint({level:u.level,dirt:practice.dirt,dose,flux,ms:heatStart?performance.now()-heatStart:0,offset:contact.offset})
+    const result=game.solder(contact,q)
+    if(result){
+     selectedPin='';u.plume(p,flux?'joint':'tin')
+     if(q.residue)u.plume(p,'flux')
+     kit.state.coated=false;fluxLoads=0;practice.dirt=Math.min(1,practice.dirt+.22)
+     if(contact.operation.lead)setTimeout(render,1750)
+     hint=result==='retry'?'XT60 · Repetí la unión':contact.operation.aux?'Unión realizada':'Dejá enfriar la unión'
+     const line=contact.shorted?'bridge':q.residue?'flux':q.dirty?'dirt':q.kind==='cold'?'temp':q.kind
+     react(line)
     }
    }
    else if(!['FC','ESC','VTX'].includes(contact.object?.parent?.userData.key))hint='Elegí una placa de práctica'
@@ -238,6 +309,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  line.visible=tipRing.visible=false;s.add(line,tipRing)
  let lastPath=''
  function showTin(){
+  wickUI()
   const op=game.tinTarget,pin=op?.pin?op:null,ready=!!pin&&selectedPin===pin.name
   if(feedTarget!==pin)feedTarget=null
   take.hidden=!pin
@@ -283,6 +355,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
 
  $('#useTool').onclick=()=>{
   feedTarget=null;render()
+  if(wickMode==='set'){setWick('heat');notify('Tocá la malla con el soldador');return}
   const op=game.operation
   if(!op)return
   armed=armed===op?null:op
@@ -290,6 +363,16 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   notify(armed?(op.pin&&!kit.state.coated?'Tocá el flux abierto con el soldador':'Tocá el centro del aro verde'):'Herramienta cancelada')
  }
  function begin(ray,e,other){
+  heatStart=0
+  if(wickMode==='aim'){held=roll;aimWick(ray);return true}
+  if(wickMode==='set'&&ray.ray.distanceToPoint(wickHit.point)<.004){held=roll;setWick('aim');aimWick(ray);return true}
+  if(wickMode==='heat'){
+   if(!wickHit||ray.ray.distanceToPoint(wickHit.point)>.004){notify('Apuntá al extremo de la malla');return true}
+   held=iron;zone='';moved=true;contact={point:wickHit.point.clone(),wicking:true}
+   start.set(e.clientX,e.clientY);lastRay=ray
+   if(!placed.has(iron)){s.attach(iron);placed.add(iron)}
+   clearTimeout(timeout);u.pose(iron,contact);u.effects();render();return true
+  }
   $('#useTool').classList.remove('active')
   if(game.tinTarget&&(feedTarget===game.tinTarget||(!armed&&ray.ray.distanceToPoint(tin.localToWorld(new V(1.55,2.6,0)))<.008))){
    tooltip.hidden=true;feedTarget=null;held=tin;feeding=true;snapped=false;aimTin(ray);return true
@@ -306,11 +389,13 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
    if(!dest){notify('Fuera del objetivo · Volvé a tomar la herramienta');return true}
    held=dest.operation.pin?iron:driver
    if(!placed.has(held)){s.attach(held);placed.add(held)}
-   contact=dest;zone='';moved=true;lastRay=ray;start.set(e.clientX,e.clientY)
+   heatStart=performance.now();contact=dest;zone='';moved=true;lastRay=ray;start.set(e.clientX,e.clientY)
    clearTimeout(timeout);u.pose(held,contact);if(held===iron)u.effects();render()
    return true
   }
   armed=null
+  const hot=game.circuit.hot(ray)
+  if(hot&&!wickMode){wiggle=hot;held=hot;start.set(e.clientX,e.clientY);return true}
   ray.layers.enable(2);const hits=ray.intersectObjects([room,head,disk,...placed],true)
   const hit=hits.find(h=>!parent(h.object,o=>!o.visible))
   if(!hit)return false
@@ -337,6 +422,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
    if(drawer&&withdraw(drawer))return true
    if(drawer&&(!tool||!opened.has(drawer))){toggle(drawer);return true}
    if(!tool)return false
+   if(tool===roll&&game.circuit.available()&&!game.auxiliary){held=roll;setWick('aim');return true}
    if(tool===tin&&game.tinTarget){held=tin;feeding=true;snapped=false;aimTin(ray);return true}
    u.sound(620);held=tool
    if(tool===iron){clearTimeout(timeout);hint='Esponja · soporte · pieza';info()}
@@ -347,6 +433,13 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  }
  const start=new T.Vector2();let moved=false,contact
  function move(ray,e){
+  if(wiggle){
+   if(start.distanceTo(new T.Vector2(e.clientX,e.clientY))>6){
+    game.circuit.disturb(wiggle);game.show();commit()
+   }
+   return true
+  }
+  if(held===roll&&wickMode==='aim'){aimWick(ray);return true}
   if(feeding){aimTin(ray);return true}
   if(!held)return false
   if(!moved&&start.distanceTo(new T.Vector2(e.clientX,e.clientY))<4)return true
@@ -377,6 +470,11 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
     info()
    }
    if(!precise&&!kit.probes.includes(held)&&contact&&!contact.operation&&ray.ray.distanceToPoint(contact.point)<.012&&(!hit||hit.point.distanceTo(contact.point)>.009))hit=contact
+   if(held===iron){
+    if(wickMode==='set'&&wickHit&&ray.ray.distanceToPoint(wickHit.point)<.0035){hit={point:wickHit.point.clone(),wicking:true};zone=''}
+    if(!hit?.operation)heatStart=0
+    else if(!heatStart||hit.operation!==contact?.operation)heatStart=performance.now()
+   }
    contact=hit
    if(!placed.has(held)){s.attach(held);placed.add(held);if(held===iron)u.effects()}
    if(held===kit.cutter){held.quaternion.identity();held.position.set(focus.x-anchor.x,.007,focus.z-anchor.z+.055);render()}
@@ -387,6 +485,13 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  }
  function end(){
   if(!held)return
+  if(wiggle){held=wiggle=null;return}
+  if(held===roll&&wickMode==='aim'){
+   held=null
+   if(wickHit){setWick('set');notify(wickHit.pair!==undefined?'Malla sobre el puente · Aplicá el soldador':'Malla sobre la gota · Aplicá el soldador');say('v20_apply')}
+   else{wickEnd=null;render();notify('Apuntá a una soldadura o al centro del puente')}
+   return
+  }
   if(feeding){
    feeding=false;held=null
    const op=game.tinTarget
@@ -465,8 +570,10 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   hidden.forEach(o=>o.visible=true)
 
  }
- function data(){return {selectedPin,practice,precision:kit.data(),controls:u.settings(),light:u.head.position.toArray(),open:[...opened].map(o=>o.name),taken:[...placed].map(o=>[o.name,o.position.toArray(),o.quaternion.toArray()]),lens:[active,mag,...pos.toArray()]}}
+ function data(){return {dose,fluxLoads,selectedPin,practice,precision:kit.data(),controls:u.settings(),light:u.head.position.toArray(),open:[...opened].map(o=>o.name),taken:[...placed].map(o=>[o.name,o.position.toArray(),o.quaternion.toArray()]),lens:[active,mag,...pos.toArray()]}}
  function restore(state={}){
+  dose=state.dose||2;fluxLoads=state.fluxLoads||0;updateDose()
+  heatStart=0;absorbed=wiggle=wickHit=wickEnd=null;wickMode='';ribbon(null)
   selectedPin=state.selectedPin||'';feedTarget=null;feeding=false;armed=null
   armed=null
   cancelAnimationFrame(slideId);held=null;for(const o of placed)putBack(o);opened.clear()
@@ -491,7 +598,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   read(text,beep){u.read(text);if(beep)u.sound(1540,.12);refresh()},
   release(){for(const o of kit.probes)if(placed.has(o))putBack(o)}
  })
- return {hover,tidy(){
+ return {get pickingWick(){return !!wickMode},hover,tidy(){
   game.circuit.reset()
   const state=data()
   armed=null;state.selectedPin='';state.open=[];state.taken=[];delete state.precision;state.controls.heat=0;state.controls.angle=0;state.controls.pitch=0

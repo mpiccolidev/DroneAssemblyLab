@@ -8,14 +8,14 @@ p.on('pageerror',e=>{console.log(e);errors.push(e)})
 for(const file of ['lab','puzzle','workshop']){
  await p.route('**/'+file+'.js*',async route=>{
  const response=await route.fetch()
- const body=(await response.text()).replace('r.render(s,c);frames++', "r.render(s,c);if(window.observeSmoke)window.observeSmoke(s,r);frames++").replace('game=puzzle(', 'window.labTest={c,restore,commit};game=puzzle(').replace('changed()\n\n$(\'#msg\').hidden=true','window.labTest={game,c,ws,restore,commit};changed()\n\n$(\'#msg\').hidden=true').replace('const current=()=>all[index]','const current=()=>all[index];window.stepTest=current;window.steps=()=>real').replace('const tools=[],drawers=[]','window.kitTest={kit,u,room};const tools=[],drawers=[]')
+ const body=(await response.text()).replace('const canvas=r.domElement','window.labTest={game,c,ws,restore,commit};const canvas=r.domElement').replace('r.render(s,c);frames++', "r.render(s,c);if(window.observeSmoke)window.observeSmoke(s,r);frames++").replace('game=puzzle(', 'window.labTest={c,restore,commit};game=puzzle(').replace('changed()\n\n$(\'#msg\').hidden=true','window.labTest={game,c,ws,restore,commit};changed()\n\n$(\'#msg\').hidden=true').replace('const current=()=>preparing()?aux[prep]:all[index]','const current=()=>preparing()?aux[prep]:all[index];window.stepTest=current;window.steps=()=>real').replace('const tools=[],drawers=[]','window.kitTest={kit,u,room};const tools=[],drawers=[]')
  await route.fulfill({response,body})
  })
 }
-const wait=t=>p.waitForTimeout(t),snap=async n=>{await wait(400);await p.screenshot({path:'art/V18/'+n+'.jpg',quality:92})}
+const wait=t=>p.waitForTimeout(t),snap=async n=>{await wait(400);await p.screenshot({path:'art/V20/'+n+'.jpg',quality:92})}
 const click=s=>p.click(s), state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('dal.studio.05')))
 await p.goto('http://localhost:5217/taller.html')
-await p.waitForSelector('#msg',{state:'hidden',timeout:60000})
+await p.waitForSelector('#msg',{state:'hidden',timeout:120000})
 await p.mouse.move(300,300)
 await p.evaluate(()=>{for(const s of ['build','fit','difficulty'])document.getElementById(s).click()})
 
@@ -57,7 +57,7 @@ console.log('smoke',samples.length,Math.max(...samples.map(s=>s[1])),samples.at(
 assert.ok(samples.some(([n,d])=>n>20&&d>.12))
 assert.ok(samples.at(-1)[1]<.04)
 const frame=await p.evaluate(()=>window.smokeFrame)
-if(frame)(await import('node:fs')).writeFileSync('art/V18/smoke.jpg',Buffer.from(frame.split(',')[1],'base64'))
+if(frame)(await import('node:fs')).writeFileSync('art/V20/smoke.jpg',Buffer.from(frame.split(',')[1],'base64'))
 assert.equal((await state()).progress,54)
 for(const before of [true,false]){
  const index=(await state()).progress

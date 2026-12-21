@@ -15,7 +15,7 @@ const reactions=[
  ['Herramienta cancelada','cancelar'],['Arrastrá para mover','herramienta'],['Punto de guardado','guardar'],
  ['No se pudo guardar','sin_guardar'],['Taller reiniciado','reinicio']
 ]
-const replies={lupa:'lupa2',corto:'malla',bip:'bip_r',mate:'mate_r',chat1:'chat2',chat2:'chat3',chat6:'chat7',led:'cierre',cierre:'cierre_r',dejalo:'perdon',perdon:'manos'}
+const replies={v20_bridge:'v20_zoom',v20_zoom:'v20_wait',v20_good:'v20_cooling',v20_clear:'v20_retest',v20_retest:'v20_calm',lupa:'lupa2',corto:'malla',bip:'bip_r',mate:'mate_r',chat1:'chat2',chat2:'chat3',chat6:'chat7',led:'cierre',cierre:'cierre_r',dejalo:'perdon',perdon:'manos'}
 const audio=new Audio()
 audio.id='castPlayer'
 const ui=document.createElement('div')
@@ -46,9 +46,11 @@ function stop(){
  serial++;clearTimeout(pending);clearTimeout(reply);clearTimeout(timeout)
  audio.onended=null;audio.pause();current=''
 }
+import audio20 from './audio20.json'
+const available20=new Set(audio20)
 function play(id){
  if(!active||!clips[id])return
- stop();current=id;paint()
+ stop();clearTimeout(idle);current=id;paint()
  const n=serial
  function end(){
   if(n!==serial)return
@@ -56,7 +58,7 @@ function play(id){
   if(replies[id])reply=setTimeout(()=>play(replies[id]),650)
  }
  const fallback=()=>{if(n===serial)timeout=setTimeout(end,Math.max(2400,clips[id][1].length*65))}
- if(!sound.checked||!unlocked){fallback();return}
+ if(!sound.checked||!unlocked||id.startsWith('v20_')&&!available20.has(id)){fallback();return}
  audio.src='./voices/'+clips[id][0]+'/'+id+'.mp3'
  audio.onended=end
  audio.play().catch(fallback)
@@ -74,7 +76,7 @@ document.addEventListener('click',()=>{if(!unlocked){unlocked=true;if(active&&cu
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();clearTimeout(idle);paint()}})
 export function say(id){
  if(!active||!clips[id]||document.hidden||current===id)return
- if(alerts.has(current)&&!alerts.has(id))return
+ if(alerts.has(current)&&!alerts.has(id)&&!id.startsWith('v20_'))return
  play(id)
 }
 let screw=null

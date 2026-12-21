@@ -1150,5 +1150,101 @@
  "chat4": [
   "vale_macro",
   "Me quedaría mirando esas pistas toda la tarde."
+ ],
+ "v20_bridge": [
+  "dronero76",
+  "Ehhh, ¿eso que quedó ahí es un puente?"
+ ],
+ "v20_dirt": [
+  "dronero76",
+  "Mirá la punta un segundo. ¿Hace cuánto que no la limpiás?"
+ ],
+ "v20_burn": [
+  "dronero76",
+  "Uh, se oscureció el pad. ¿Cuánto tiempo dejaste la punta ahí?"
+ ],
+ "v20_clear": [
+  "dronero76",
+  "¡Se separaron! Volvé a medir esos dos contactos."
+ ],
+ "v20_zoom": [
+  "juanFPV_mdz",
+  "Acercá la lupa que no llego a ver."
+ ],
+ "v20_temp": [
+  "juanFPV_mdz",
+  "Mmm, esa quedó medio opaca. Yo la mediría."
+ ],
+ "v20_unstable": [
+  "juanFPV_mdz",
+  "¿Ves que va y viene la lectura? Revisá ese cable."
+ ],
+ "v20_coolwick": [
+  "juanFPV_mdz",
+  "Todavía no levantó temperatura. Dale un segundo."
+ ],
+ "v20_passed": [
+  "juanFPV_mdz",
+  "¡Bien ahí! Pasaron todas las pruebas del tester."
+ ],
+ "v20_flux": [
+  "luz_lab",
+  "¿Vieron el humo? Quedó un borde ámbar alrededor del pin."
+ ],
+ "v20_cold": [
+  "luz_lab",
+  "Ahí está. Da resistencia alta. Puede haber quedado fría la unión."
+ ],
+ "v20_apply": [
+  "luz_lab",
+  "Ahí, quietita. Ahora apoyá el soldador sobre la malla."
+ ],
+ "v20_clean": [
+  "luz_lab",
+  "Ahora sí, mirá cómo cambió el color de la punta."
+ ],
+ "v20_heavy": [
+  "mora_en_vivo",
+  "Che, esa gota quedó bastante más grande que las otras."
+ ],
+ "v20_move": [
+  "mora_en_vivo",
+  "¡Uy! Se movió el cable cuando todavía estaba blandita la gota."
+ ],
+ "v20_redo": [
+  "mora_en_vivo",
+  "Ahí quedó libre el contacto. Probá soldarlo de nuevo."
+ ],
+ "v20_cooling": [
+  "mora_en_vivo",
+  "Bancá un cachito antes de mover ese cable."
+ ],
+ "v20_wait": [
+  "nico_sin_hd",
+  "Dejalo que se dé cuenta solo, ja, ja."
+ ],
+ "v20_open": [
+  "nico_sin_hd",
+  "Pará, ¡ahí falta volver a soldar!"
+ ],
+ "v20_calm": [
+  "nico_sin_hd",
+  "Che, déjenlo que haga tranqui, así aprende."
+ ],
+ "v20_good": [
+  "vale_macro",
+  "Ahí va. Mirá cómo refleja la luz esa gotita."
+ ],
+ "v20_dry": [
+  "vale_macro",
+  "Ahí casi no hay estaño. Fijate si el cable quedó agarrado."
+ ],
+ "v20_wick": [
+  "vale_macro",
+  "Llevá la punta de la malla a la gota que querés sacar."
+ ],
+ "v20_retest": [
+  "vale_macro",
+  "Yo antes de enchufar eso mediría, ¿eh?"
  ]
 }
