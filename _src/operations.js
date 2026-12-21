@@ -38,7 +38,7 @@ export function operations(meshes){
  const rules=[
   [/^FrameInferior/,0,'Placa inferior'],[/^Wing/,1,'Brazo'],[/^RefuerzoAlar/,2,'Refuerzo'],
   [/^TornilloRefuerzo/,3,'Tornillo de refuerzo',5],[/^Tornillo2Wing/,4,'Tornillo de chasis',5],
-  [/^SeparadorFrame/,5,'Separador de chasis'],[/^(vehicle#engine|ink_Cubre)/,6,'Motor'],
+  [/^SeparadorFrame/,5,'Separador de chasis'],[/^(vehicle#engine|CubreMotor|ink_Cubre)/,6,'Motor'],
   [/^TornillosMotor/,7,'Tornillo de motor',4],[/^ESC/,8,'Placa ESC'],[/^CablesMotor/,9,'Mazo de motor'],
   [/^Soldaduras/,10,'Contacto ESC'],[/^Precintos?Cables/,11,'Precinto'],[/^CableBateriaPlaca/,12,'Cable de alimentación'],
   [/^Separadores_Boards/,13,'Separador de placa'],[/^FC/,14,'Controladora'],[/^VTX/,15,'Placa de vídeo'],
@@ -48,7 +48,7 @@ export function operations(meshes){
   [/^TornilloSoporte/,25,'Tornillo de soporte',5],[/^Camera/,26,'Cámara'],[/^Lens/,27,'Lente'],
   [/^TornilloAngulo/,28,'Tornillo lateral',13],[/^FrameSuperior/,29,'Cubierta superior'],
   [/^Apoyo/,30,'Protector de batería'],[/^Bateria/,31,'Batería 6S'],[/^Velcro/,32,'Correa'],
-  [/^(vehicle#prop|CubreMotor)/,33,'Hélice'],[/^Tuerca/,34,'Tuerca de hélice']
+  [/^vehicle#prop/,33,'Hélice'],[/^Tuerca/,34,'Tuerca de hélice']
  ]
  for(const o of meshes){
   const id=o.name

@@ -9,12 +9,19 @@ export function straps(real){
  const ties=real.filter(b=>b.order===11)
  ties.forEach((b,i)=>{
   const motor=Math.floor(i/2),l=real.find(b=>b.lead?.id===3*motor+1).lead
-  const p=l.from.clone().lerp(l.pad,i%2?.47:.25),angle=Math.atan2(l.pad.x-l.from.x,l.pad.z-l.from.z)
+  const {stations,normal,top,bottom}=l.arm
+  const {p,width}=stations[i%2?4:1],angle=Math.atan2(-normal.z,normal.x)
+  const half=width/2+.00022,base=bottom-.00022,edge=top+.00024,crown=top+.00172
   const band=0x232730
   b.name='Precinto M'+(motor+1)+' · '+(i%2+1)+'/2'
-  b.items=[...[-.008,.008].map(x=>box(x,.0066,0,.00065,.009,.0024,band)),
-   ...[.00215,.0109].map(y=>box(0,y,0,.016,.0006,.0024,band)),
-   box(.006,.012,0,.003,.002,.003,band),box(.011,.014,0,.01,.00055,.0023,band)]
+  const contour=[[-half,edge],[-.002, crown],[.002,crown],[half,edge],[half,base],[-half,base],[-half,edge]]
+  b.items=contour.slice(1).map(([x,y],j)=>{
+   const [a,h]=contour[j],piece=box((x+a)/2,(y+h)/2,0,Math.hypot(x-a,y-h)+.00039,.00044,.0021,band)
+   piece[0].rotation.z=Math.atan2(y-h,x-a)
+   return piece
+  })
+  b.items.push(box(half-.00085,edge+.0008,0,.0024,.0018,.00255,band),box(half+.003,edge+.00212,0,.008,.00044,.002,band))
+  b.offcut=i
   b.tail=b.items.at(-1)[0];b.tail.rotation.z=.31
   for(const [m] of b.items){m.position.applyAxisAngle(new V(0,1,0),angle);m.position.x+=p.x;m.position.z+=p.z;m.rotateOnWorldAxis(new V(0,1,0),angle)}
  })
@@ -67,3 +74,4 @@ export function scorch(){
  ctx.putImageData(img,0,0)
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map
 }
+

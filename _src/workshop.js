@@ -8,6 +8,29 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
  const room=lab.scene;room.scale.setScalar(.01);s.add(room);room.updateMatrixWorld(true)
  const u=upgrade(room,s,cool,flag=>flag===false?invalidate():render(),notify)
  const kit=u.kit,driver=room.getObjectByName('Mango_universal')
+ const offcuts=Array.from({length:8},(_,i)=>{
+  const piece=new T.Mesh(new T.BoxGeometry(.8,.05,.21),new T.MeshStandardMaterial({color:0x262a32,roughness:.48}))
+  piece.name='Sobrante_'+i;piece.position.y=-100
+  piece.userData={interaction:'grab',tip:'Recorte · tocá para tirar o arrastrá a Descartes'}
+  room.add(piece);return piece
+ })
+ const isScrap=o=>offcuts.includes(o)||kit.scraps.includes(o)
+ function discard(o){
+  const p=world(kit.trays[2])
+  const count=[...placed].filter(a=>a!==o&&isScrap(a)&&world(a).distanceTo(p)<.052).length
+  p.x+=(count%3-1)*.026;p.z+=count%6<3?-.01:.01
+  place(o,p);o.position.y+=.002+Math.floor(count/6)*.003
+  notify('Recorte descartado')
+ }
+ function cutTie(ray){
+  const tie=game.trim(ray)
+  if(!tie)return false
+  const piece=offcuts[tie.offcut]
+  const p=tie.tail.position.clone()
+  p.z+=Math.sign(p.z)*.016
+  place(piece,p);kit.snap();notify('Recorte en la mesa · tocá para tirar o arrastrá a Descartes')
+  return true
+ }
  const tools=[],drawers=[],home=new Map(),placed=new Set(),opened=new Set()
  let swivel,head,glass,active=false,mag=2,held=null,anchor,dirty=true
  const pos=new V(0,.116,.022),focus=new V(),floor=new T.Plane(new V(0,1,0),0)
@@ -398,24 +421,28 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   contact=null
   if(held===kit.tilt&&!moved)u.tilt(anchor>.5?-.5:anchor+.25)
   if(held===kit.lever&&!moved)u.rotate(Math.PI/6)
-  if(moved&&held===kit.cutter&&(game.trim(lastRay)||kit.cut(lastRay,placed))){held.position.x+=.044;held.position.y=.0065}
+  if(moved&&held===kit.cutter&&(cutTie(lastRay)||kit.cut(lastRay,placed))){held.position.x+=.044;held.position.y=.0065}
   else if(moved&&!wasIron&&placed.has(held)&&held!==u.head&&held!==head&&held!==kit.tilt&&held!==kit.lever){
-   const index=kit.trays.findIndex(t=>lastRay.ray.distanceToPoint(world(t))<.041)
-   const scrap=kit.scraps.indexOf(held)
-   if(index>=0&&(index!==2||scrap>=0)){
+   const index=kit.trays.findIndex(t=>{
+    const p=world(t),point=new V()
+    return lastRay.ray.intersectPlane(new T.Plane(new V(0,1,0),-p.y-.009),point)&&Math.abs(point.x-p.x)<.048&&Math.abs(point.z-p.z)<.029
+   })
+   if(index===2&&isScrap(held))discard(held)
+   else if(index>=0&&index!==2){
     const tray=kit.trays[index],p=world(tray)
     const count=[...placed].filter(o=>o!==held&&world(o).distanceTo(p)<.05).length
     const size=new T.Box3().setFromObject(held).getSize(new V())
     if(size.x<.092&&size.z<.052){
      p.x+=((count%3)-1)*.026;p.z+=count%6<3?-.01:.01
      place(held,p);held.position.y+=.002+Math.floor(count/6)*.004
-     if(index===2)notify('Recorte descartado')
+
     }
    }
   }
   if(held!==u.head&&held!==kit.tilt&&held!==kit.lever&&held!==head&&!moved&&!kit.tap(held)){
    u.sound(325);
-   if(placed.has(held)&&held===iron){hint='Usá Al soporte para devolverlo'}
+   if(isScrap(held))discard(held)
+   else if(placed.has(held)&&held===iron){hint='Usá Al soporte para devolverlo'}
    else if(placed.has(held))putBack(held)
    else{place(held,new V(-.15+(placed.size%5)*.07,0,.092));notify('Arrastrá para mover · Tocá para devolver')}
   }

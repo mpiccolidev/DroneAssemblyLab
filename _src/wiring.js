@@ -4,7 +4,42 @@ const V=T.Vector3
 const center=b=>new T.Box3().setFromObject(b.items[0][0],true).getCenter(new V())
 const mesh=(g,color)=>new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.43}))
 const tube=(a,b,r)=>new T.TubeGeometry(new T.LineCurve3(a,b),1,r,8)
+// Cross sections in world space keep the wiring on the carbon, even on asymmetric arms.
+function armPath(list,x,z){
+ const corner=b=>{const p=center(b);return Math.sign(p.x)===x&&Math.sign(p.z)===z}
+ const arm=list.find(b=>b.order===1&&corner(b)).items[0][0]
+ const hub=center(list.find(b=>b.order===6&&corner(b)))
+ arm.updateMatrixWorld(true)
+ const {index,attributes:{position}}=arm.geometry
+ const vertices=Array.from({length:position.count},(_,i)=>new V().fromBufferAttribute(position,i).applyMatrix4(arm.matrixWorld))
+ const ids=index?.array||vertices.map((_,i)=>i)
+ const top=Math.max(...vertices.map(p=>p.y)),bottom=Math.min(...vertices.map(p=>p.y))
+ hub.y=top+.00076
+ const axis=new V(-x*.81,0,-z*.59).normalize(),side=new V(axis.z,0,-axis.x)
+ const along=vertices.map(v=>v.clone().sub(hub).dot(axis))
+ function section(d){
+  let min=Infinity,max=-Infinity
+  for(let j=0;j<ids.length;j+=3)for(let k=0;k<3;k++){
+   const a=ids[j+k],b=ids[j+(k+1)%3]
+   if((along[a]<d)===(along[b]<d))continue
+   const offset=vertices[a].clone().lerp(vertices[b],(d-along[a])/(along[b]-along[a])).sub(hub).dot(side)
+   min=Math.min(min,offset);max=Math.max(max,offset)
+  }
+  return {p:hub.clone().addScaledVector(axis,d).addScaledVector(side,(min+max)/2),width:max-min}
+ }
+ const stations=[.014,.021,.030,.042,.051,.058].map(section)
+ const tangent=stations[4].p.clone().sub(stations[0].p).normalize()
+ const normal=new V(tangent.z,0,-tangent.x)
+ return {stations,normal,top,bottom,hub}
+}
 export function route(l,end){
+ if(l.arm){
+  const {stations,normal,hub}=l.arm
+  const lane=(l.id%3-1)*.00162*Math.sign(normal.z)
+  const path=stations.map(({p})=>p.clone().addScaledVector(normal,lane))
+  const bend=path.at(-1).clone().lerp(end,.55);bend.y=Math.max(end.y,.012)
+  return new T.TubeGeometry(new T.CatmullRomCurve3([hub.clone().lerp(path[0],.62),...path,bend,end]),36,.00072,7)
+ }
  const mid=l.from.clone().lerp(l.pad,.58)
  mid.y=.009
  const bend=mid.clone().lerp(end,.64);bend.y=.014
@@ -18,12 +53,14 @@ export function expand(list){
   pins.push({items:[[bead]],pin:true})
  }
  const out=list.filter(b=>![9,10,12].includes(b.order))
+ const paths=[]
  pins.forEach((pin,id)=>{
   const pad=center(pin),power=id>=12,k=id%3-1,x=Math.sign(pad.x),z=pad.z>.005?1:-1
   const name=power?id===12?'BAT+':'BAT−':'M'+(1+Math.floor(id/3))+'·'+'ABC'[k+1]
   const from=power?new V(-.004+x*.002,.056,-.091):new V(x>0?.070:-.075,.011,(z>0?.086:-.075)+k*.002)
   const loose=pad.clone().add(power?new V(0,.005,-.025):new V(x*.023,.005,z*.018+k*.002))
   const lead={pad,from,loose,name,id,color:power?id===12?0xc62c21:0x16171c:[0x294051,0x34343a,0x584232][k+1]}
+  if(!power)lead.arm=paths[Math.floor(id/3)]??=armPath(list,x,z)
   const wire=mesh(route(lead,pad),lead.color)
   const order=power?12:9
   out.push({label:'Separar · '+name,order,lead,items:[[wire]],pin:false})

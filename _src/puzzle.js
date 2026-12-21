@@ -15,6 +15,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
  function component(o){
   let id=o.name
   while(o.parent){o=o.parent;id+=' '+o.name}
+  if(/^(ink_)?CubreMotor/.test(id))return 2
   if(/Propeller|TuercaMotor/i.test(id))return 7
   if(/Velcro|^Bateria|^Cable_Bateria/i.test(id))return 6
   if(/Camera|Lens|Antena|Gimball/i.test(id))return 4
@@ -62,7 +63,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   if(!hard||!group.visible)return false
   const tie=real.find(b=>b.tail&&b.part.visible&&b!==current()&&b.tail.visible&&ray.ray.distanceToPoint(b.tail.position)<.009)
   if(!tie)return false
-  cuts.push(tie.name);tie.tail.visible=false;notify('Sobrante cortado · '+tie.name);commit();return true
+  cuts.push(tie.name);tie.tail.visible=false;return tie
  }
  const easy=all,real=operations(meshes)
  const powerStep=real.find(b=>b.lead?.id===12&&!b.pin)

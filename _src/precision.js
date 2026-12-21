@@ -187,5 +187,5 @@ export function precision({room,scene,get,group,mesh,box,cyl,mat,label,steel,bla
    if(active&&data.locations?.[i])o.position.fromArray(data.locations[i]);else o.position.set(0,-100,0)})
  }
  restore()
- return {wire,state,restore,data:()=>({...state,locations:scraps.map(o=>o.position.toArray())}),bits,select,rocker,lever,tilt,power,flux,tin,cutter,cut,tap,probe,probes,trays,scraps,update:()=>{flex();leads.forEach(fn=>fn())}}
+ return {snap,wire,state,restore,data:()=>({...state,locations:scraps.map(o=>o.position.toArray())}),bits,select,rocker,lever,tilt,power,flux,tin,cutter,cut,tap,probe,probes,trays,scraps,update:()=>{flex();leads.forEach(fn=>fn())}}
 }

@@ -57,7 +57,27 @@ console.log(await p.evaluate(()=>{
  load(76);place()
  const tie=window.steps()[76];tie.part.updateMatrixWorld(true)
  require(g.inspect(ray(tie.tail.position))?.includes('Precinto'),'inspect')
- require(g.trim(ray(tie.tail.position))&&!tie.tail.visible,'cut')
+ const {kit}=kitTest
+ const pos=o=>o.getWorldPosition(tie.mid.clone())
+ const zero={clientX:0,clientY:0},drag={clientX:80,clientY:50}
+ const state=ws.data()
+ state.taken.push([kit.cutter.name,[-.14,.007,.07],[0,0,0,1]])
+ ws.restore(state)
+ kit.cutter.updateMatrixWorld(true)
+ const target=kit.cutter.children.find(o=>o.isMesh)
+ require(ws.begin(ray(pos(target)),zero,null),'grab cutter')
+ ws.move(ray(tie.tail.position),drag);ws.end()
+ const piece=ws.tools.find(o=>o.name==='Sobrante_0')
+ require(!tie.tail.visible&&pos(piece).y>0,'cut')
+ const before=localStorage.getItem('dal.studio.05')
+ for(const move of [true,false]){
+  restore(before)
+  require(ws.begin(ray(pos(piece)),zero,null),'grab scrap')
+  if(move)ws.move(ray(pos(kit.trays[2])),drag)
+  ws.end()
+  restore(localStorage.getItem('dal.studio.05'))
+  require(pos(piece).distanceTo(pos(kit.trays[2]))<.04&&!tie.tail.visible,'discard '+move)
+ }
  return result
 }))
 await wait(300);assert.equal(errors.length,0)
