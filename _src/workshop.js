@@ -1,3 +1,4 @@
+import {scorch} from './benchParts.js'
 import {say} from './voices.js'
 import {upgrade} from './upgrade.js'
 import {batch} from './batch.js'
@@ -85,10 +86,14 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   dirty=true;render()
  }
  let slideId=0
+ function withdraw(d){
+  if(!opened.has(d)||!game.takeSupply(d.name.replace('drawer_','')))return false
+  openPanel('');return true
+ }
  function toggle(d){
   u.slide(opened.has(d));const old=d.position.z;cancelAnimationFrame(slideId)
   if(opened.has(d))opened.delete(d);else opened.add(d)
-  refresh();commit()
+  refresh();drawerLabels();commit()
   const dest=d.position.z,started=performance.now()
   function slide(now){
    const f=Math.min(1,(now-started)/320)
@@ -99,25 +104,32 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   slide(started)
  }
  for(const d of drawers){
-  const btn=document.createElement('button');btn.textContent=d.name.replace('drawer_','');btn.id='toggle-'+d.id;btn.onclick=()=>toggle(d)
+  const btn=document.createElement('button');btn.textContent=d.name.replace('drawer_','');btn.id='toggle-'+d.id;btn.onclick=()=>withdraw(d)||toggle(d)
   $('#drawers').insertBefore(btn,$('#storeTools'))
  }
  $('#storeTools').onclick=()=>{clearTimeout(timeout);hint='';for(const o of placed)putBack(o);refresh();commit()}
- $('#tray').onclick=()=>openPanel(mode()==='drawers'?'':'drawers')
+ function drawerLabels(){
+  for(const d of drawers){
+   const name=d.name.replace('drawer_','')
+   document.getElementById('toggle-'+d.id).textContent=(game.visible&&name===game.need()?(opened.has(d)?'Retirar · ':'Abrir · '):'')+name
+  }
+ }
+ $('#tray').onclick=()=>{drawerLabels();openPanel(mode()==='drawers'?'':'drawers')}
  const iron=tools.find(o=>o.name==='iron'),tin=tools.find(o=>o.name==='Estaño'),flux=tools.find(o=>o.name==='Flux')
  const sponge=room.getObjectByName('Esponja'),socket=room.getObjectByName('iron_socket')
  let practice={points:100,dirt:0,burns:[],joints:[]},zone='',marks=[],hint='',timeout
  const hud=$('#practice')
+ const charMap=scorch()
  function drawPractice(){
   for(const m of marks){s.remove(m);m.geometry.dispose();m.material.dispose()}
   marks=[]
   for(const [list,burn] of [[practice.burns,true],[practice.joints,false]]){
    for(const p of list){
-    const geo=burn?new T.CircleGeometry(.012,18):new T.SphereGeometry(.0024,9,6)
-    const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:burn?0x291407:0xcbd1d4,metalness:burn?0:.68,roughness:burn?.94:.28}))
+    const geo=burn?new T.PlaneGeometry(.012,.008):new T.SphereGeometry(.0024,9,6)
+    const m=new T.Mesh(geo,new T.MeshStandardMaterial({...(burn?{map:charMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}: {color:0xcbd1d4}),metalness:burn?0:.68,roughness:burn?.94:.28}))
     if(!burn)m.userData.pin=p
     m.position.fromArray(p);m.rotation.x=-Math.PI/2
-    if(burn)m.scale.x=1.62
+    if(burn)m.rotation.z=p[0]*147+p[2]*31
     marks.push(m);s.add(m)
    }
   }
@@ -162,7 +174,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
     if(practice.dirt>=.95)hint='Limpiá la punta'
     else if(!kit.state.coated)hint='Abrí el flux y tocá la resina con la punta'
     else if(game.solder(contact)){
-     selectedPin='';u.plume(p);kit.state.coated=false;practice.dirt=Math.min(1,practice.dirt+.22);hint=game.tinTarget?'Unión lista · Ahora colocá el cable '+game.tinTarget.lead.name:'Unión realizada'
+     selectedPin='';u.plume(p);kit.state.coated=false;practice.dirt=Math.min(1,practice.dirt+.22);hint=game.tinTarget?.lead?'Unión lista · Ahora colocá el cable '+game.tinTarget.lead.name:'Unión realizada'
     }
    }
    else if(!['FC','ESC','VTX'].includes(contact.object?.parent?.userData.key))hint='Elegí una placa de práctica'
@@ -299,6 +311,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
    held=head;anchor=pos.clone().sub(hit.point)
   }else{
    const tool=parent(o,x=>home.has(x)),drawer=parent(o,x=>drawers.includes(x))
+   if(drawer&&withdraw(drawer))return true
    if(drawer&&(!tool||!opened.has(drawer))){toggle(drawer);return true}
    if(!tool)return false
    if(tool===tin&&game.tinTarget){held=tin;feeding=true;snapped=false;aimTin(ray);return true}
@@ -385,7 +398,7 @@ export function workshop({scene:s,camera:c,renderer:r,lab,game,notify,commit,mod
   contact=null
   if(held===kit.tilt&&!moved)u.tilt(anchor>.5?-.5:anchor+.25)
   if(held===kit.lever&&!moved)u.rotate(Math.PI/6)
-  if(moved&&held===kit.cutter&&kit.cut(lastRay,placed)){held.position.x+=.044;held.position.y=.0065}
+  if(moved&&held===kit.cutter&&(game.trim(lastRay)||kit.cut(lastRay,placed))){held.position.x+=.044;held.position.y=.0065}
   else if(moved&&!wasIron&&placed.has(held)&&held!==u.head&&held!==head&&held!==kit.tilt&&held!==kit.lever){
    const index=kit.trays.findIndex(t=>lastRay.ray.distanceToPoint(world(t))<.041)
    const scrap=kit.scraps.indexOf(held)

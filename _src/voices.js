@@ -4,7 +4,7 @@ const easy=['inicio','brazos','motores','electronica','camara','tapa','bateria',
 const alerts=new Set(['corto','riesgo','quemada'])
 const reactions=[
  ['Fuera del objetivo','aro'],['Alineá los centros','respiro'],
- ['Balanceo virtual','carga_inicio'],['Batería lista','lista'],['ESC verificado','paso'],
+ ['Batería lista','lista'],['ESC verificado','paso'],
  ['Arrastrá el aro','lupa'],['Mesa dañada','quemada'],['Al soporte','soporte_boton'],
  ['En soporte','soporte_iron'],['Flux en la punta','flux_ok'],['Punta limpia','limpia'],
  ['Soldador apagado','apagado'],['Calentando','calor'],['Tocá el rollo','rollo'],
@@ -97,11 +97,11 @@ export function narrate(node,visible,hard,index,b,seated,waiting,usb,on,help,mea
  const id=!b?on?'led':usb?'perfil':'fin':!hard?easy[index]:waiting?'espera':
  seated?({4:'hex15',5:'hex2',13:'ph00',14:'ph0'})[b.bit]:
  b.check&&measurement>=0?'medir_'+String(measurement+1).padStart(3,'0'):'paso_'+String(index+1).padStart(3,'0')
- const key=[visible,hard,index,id].join('/')
+ const key=[visible,hard,index,b?.aux?b.name:"",id].join('/')
  if(state===key){paint();return}
  state=key;stop();clearTimeout(idle);base=id;paint()
  screw=null
- if(!active||document.hidden)return
+ if(!active||document.hidden||b?.aux)return
  // Keep screw instructions available on demand without narrating every fastener.
  if(hard&&b?.bit!==undefined){
   screw={bit:seated?id:null,seated,warned:false,misses:0}

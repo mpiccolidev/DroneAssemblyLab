@@ -125,7 +125,7 @@ export function upgrade(room,scene,cool,render,notify){
   const d=group(rack,'drawer_'+name,'slide',i?5.04:-5.04,0,0)
   box(d,black,9.96,2.62,.32);box(d,black,9.85,.22,6.91,0,-1.19,-3.6)
   for(const x of [-4.81,4.81])box(d,caseM,.2,2.36,6.9,x,0,-3.6)
-  mesh(d,new T.PlaneGeometry(7,1.53),label(name,'#d4dcd7','#151e28'),0,0,.168)
+  mesh(d,new T.PlaneGeometry(7,1.53),label(name,'#d4dcd7','#151e28'),0,0,.24)
   for(let j=0;j<6;j++){
    const piece=group(d,name+j,'grab',j*1.5-3.75,-.73,-3.55)
    if(i){mesh(piece,new T.CylinderGeometry(.34,.34,4.3,12,1,true),colors[j]).rotation.x=Math.PI/2;mesh(piece,new T.RingGeometry(.23,.34,12),colors[j],0,0,2.15)}

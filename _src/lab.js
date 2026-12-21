@@ -292,6 +292,11 @@ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),point=new 
 function aim(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},c);return ray.ray.intersectPlane(plane,point)}
 $('#screenView').onclick=()=>{frameRoom(false);orbit.target.set(0,.365,-.45);c.position.set(0,.36,.32);orbit.update()}
 const canvas=r.domElement
+canvas.addEventListener('contextmenu',e=>{
+ e.preventDefault();aim(e)
+ const name=game.inspect(ray)
+ if(name)note(name)
+})
 canvas.addEventListener('pointerleave',()=>$('#toolHint').hidden=true)
 canvas.addEventListener('pointerdown',e=>{
 

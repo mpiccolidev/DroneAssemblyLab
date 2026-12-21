@@ -1,3 +1,4 @@
+import {straps,terminals,wrap} from './benchParts.js'
 import {narrate} from './voices.js'
 import {wiring} from './wiring.js'
 import {operations} from './operations.js'
@@ -40,9 +41,36 @@ export function puzzle({meshes,scene,commit,render,notify}){
   if(bounds.max.x-bounds.min.x>.18)b.start.x=.145
  }
  let index=0,drag=false
- const current=()=>all[index]
+ let prep=0,picked='',cuts=[]
+ const aux=terminals()
+ const preparing=()=>hard&&all[index]===powerStep&&prep<aux.length
+ const current=()=>preparing()?aux[prep]:all[index]
+ const need=()=>hard&&!seated&&picked!==current()?.name?current()?.supply:null
+ function takeSupply(kind){
+  if(!group.visible||!need()||kind!==need())return false
+  picked=current().name;show();commit();notify(picked+' · En la mesa a la derecha');return true
+ }
+ function inspect(ray){
+  if(!group.visible)return
+  const names=new Map()
+  for(const b of [...all,...aux])if(b.part.visible&&(b!==current()||seated))
+   for(const m of b.part.children)if(m.visible)names.set(m,hard?b.name:real.find(p=>p.items.some(([,o])=>o&&o===m.userData.source))?.label||b.name)
+  const hit=ray.intersectObjects([...names.keys()],false)[0]
+  return names.get(hit?.object)?.replace('Separar ·','Cable ·').replace('Soldar ·','Soldadura ·')
+ }
+ function trim(ray){
+  if(!hard||!group.visible)return false
+  const tie=real.find(b=>b.tail&&b.part.visible&&b!==current()&&b.tail.visible&&ray.ray.distanceToPoint(b.tail.position)<.009)
+  if(!tie)return false
+  cuts.push(tie.name);tie.tail.visible=false;notify('Sobrante cortado · '+tie.name);commit();return true
+ }
  const easy=all,real=operations(meshes)
- for(const b of real){
+ const powerStep=real.find(b=>b.lead?.id===12&&!b.pin)
+ straps(real)
+ for(const b of [...real,...aux]){
+  if(b.bit!==undefined)b.supply='Tornillos'
+  if(b.order===34)b.supply='Tuercas'
+  if([11,19].includes(b.order))b.supply='Precintos'
   b.part=new T.Group();b.ghost=new T.Group()
   for(const [m,source] of b.items){
    m.userData.source=source;m.castShadow=true;b.part.add(m)
@@ -64,7 +92,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
  const stage=ring.clone();stage.material=ring.material.clone();stage.material.color.setHex(0xffcd67);group.add(stage)
  let hard=false,seated=false,other={progress:0},charging=0
  const pack=real.find(b=>b.order===31)
- const chargeLabel=()=>charging?Math.min(100,Math.floor(20+Math.max(0,Date.now()-charging)/750)):20
+ const chargeLabel=()=>charging?Math.min(100,Math.floor(20+Math.max(0,Date.now()-charging)/7500)):20
  const waiting=()=>hard&&current()===pack&&chargeLabel()<100
  const station=new T.Group();scene.add(station)
  const meter=document.createElement('canvas');meter.width=512;meter.height=176
@@ -93,7 +121,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   ctx.fillStyle='#d9ff87';ctx.font='bold 67px monospace';ctx.fillText(val+'%',20,136)
   for(let i=0;i<6;i++)ctx.fillRect(235+i*42,140-val*.7,30,val*.7)
   tex.needsUpdate=true
-  $('#charge').textContent=val===100?'6S lista':charging?'6S · '+val+'%':'Cargar 6S'
+  $('#charge').textContent=val===100?'6S lista':charging?'6S · '+val+'%':'Cargar 6S · 10 min'
   $('#charge').disabled=!!charging
   station.visible=hard&&group.visible
   leads.visible=spare.visible=!!charging&&val<100
@@ -101,7 +129,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
  }
  function charge(){
   if(!hard||charging)return
-  charging=Date.now();show();commit();notify('Balanceo virtual iniciado · 60 s')
+  charging=Date.now();show();commit();notify('Balanceo virtual iniciado · 10 min')
  }
  $('#charge').onclick=charge
  setInterval(()=>{if(charging&&pct!==chargeLabel()){
@@ -121,7 +149,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   const b=target()
   if(!b||iron!==b.pin)return
   const d=ray.ray.distanceToPoint(b.mid)
-  const bridge=b.pin?circuit.bridge(b,ray):-1
+  const bridge=b.pin&&!b.aux?circuit.bridge(b,ray):-1
   if(bridge<0&&d>(b.pin?.0021:.006))return
   return {bridge,point:b.mid.clone(),operation:b,object:b.part.children[0]}
  }
@@ -194,7 +222,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   $('#profile').textContent=config.ok?'Configurado ✓':'Configurar';$('#power').textContent=on?'Apagar':'Encender'
   const help=['Tomá el chasis de la derecha y alinealo con la silueta.','Acercá los brazos al centro hasta que se ilumine la guía.','Ubicá los motores sobre los extremos de los brazos.','La electrónica está sobre la alfombrilla. Movela al centro.','Buscá la cámara y las antenas a la derecha.','Alineá la cubierta con la parte superior del conjunto.','La batería y el velcro están sobre la mesa, a la derecha.','Último conjunto. Alineá las hélices con los motores.']
   const b=current()
-  const tip=done?(usb?(on?'Encendido simulado. LED activo.':'Abrí Configurar, guardá el perfil y verificá la controladora.'):'Conectá la notebook para probar el modelo virtual.'):!hard?help[index]:waiting()?'Iniciá la carga 6S y esperá a que termine.':b.check?'Usá el tester. Verificá los 14 cables y luego el aislamiento entre pares.':b.lead&&!b.pin?'Separá la punta ámbar del mazo y arrastrala al contacto verde.':b.pin?'Arrastrá el estaño del rollo al aro verde o usá Tomar estaño. Calentá el soldador y tomá flux.':seated?'Elegí '+b.requires+' en el estuche y arrastrá el destornillador al aro verde.':'Arrastrá '+b.name+' desde la derecha hasta la guía verde.'
+  const tip=need()?'Abrí '+need()+' en Gaveteros y volvé a tocarlo para retirar la pieza.':done?(usb?(on?'Encendido simulado. LED activo.':'Abrí Configurar, guardá el perfil y verificá la controladora.'):'Conectá la notebook para probar el modelo virtual.'):!hard?help[index]:waiting()?'Iniciá la carga 6S y esperá a que termine.':b.check?'Usá el tester. Verificá los 14 cables y luego el aislamiento entre pares.':b.lead&&!b.pin?'Separá la punta ámbar del mazo y arrastrala al contacto verde.':b.pin?'Arrastrá el estaño del rollo al aro verde o usá Tomar estaño. Calentá el soldador y tomá flux.':seated?'Elegí '+b.requires+' en el estuche y arrastrá el destornillador al aro verde.':'Arrastrá '+b.name+' desde la derecha hasta la guía verde.'
   narrate(guide,group.visible,hard,index,b,seated,waiting(),usb,on,tip,circuit.next())
   manual(canvas.getContext('2d'),{title,index:group.visible?index:0,count:all.length,active:group.visible,done:done&&group.visible,mode:hard?'Realista':'Fácil',tip:group.visible?tip:'Elegí el modo de armado para ver el plano de cada pieza.',position:group.visible?b?.mid:null,charge:hard?chargeLabel()+' %':'6S',profile:usb?presets[profile]+(on?' · ON':' · OFF'):'USB-C desconectado'})
   texture.needsUpdate=true
@@ -213,7 +241,15 @@ export function puzzle({meshes,scene,commit,render,notify}){
    if(!b.pin)for(const o of b.part.children)if(o.userData.source)o.material=o.userData.source.material
   }
   const b=current()
-  ring.visible=!!(hard&&b&&!b.check&&!waiting());stage.visible=ring.visible&&!b.pin&&!seated
+  if(preparing())all[index].part.visible=all[index].ghost.visible=false
+  for(const [i,p] of aux.entries()){
+   p.part.visible=preparing()&&(i<prep||i===prep&&!p.pin)
+   p.ghost.visible=preparing()&&i===prep
+   p.part.position.copy(p===b?p.start:new T.Vector3())
+  }
+  for(const p of real)if(p.tail)p.tail.visible=!cuts.includes(p.name)
+  if(need())b.part.visible=false
+  ring.visible=!!(hard&&b&&!b.check&&!waiting());stage.visible=!need()&&ring.visible&&!b.pin&&!seated
   if(ring.visible){
    ring.position.copy(b.mid);ring.scale.setScalar(b.lead?.41:b.pin?.49:b.radius<.01?1.12:1.33)
    stage.scale.setScalar(b.lead?.66:1);stage.position.copy(b.mid).add(b.start)
@@ -224,7 +260,8 @@ export function puzzle({meshes,scene,commit,render,notify}){
   $('#useTool').classList.remove('active')
   $('#useTool').textContent=b?.pin?'Tomar soldador':'Tomar destornillador'
   $('#focusPart').hidden=!hard||!b||!target()
-  $('#step').textContent=b?(seated?'Ajustar · '+b.requires:b.name):'Modelo completo'
+  $('#tray').classList.toggle('used',!!(group.visible&&need()))
+  $('#step').textContent=need()?'Gaveteros → '+need()+' · '+b.name:b?.aux?(prep+1)+'/12 · '+b.name:b?(seated?'Ajustar · '+b.requires:b.name):'Modelo completo'
   $('#fit').hidden=hard||!current()
   $('#replay').hidden=!index
   $('#buildInfo').hidden=!group.visible
@@ -233,7 +270,13 @@ export function puzzle({meshes,scene,commit,render,notify}){
  }
  function fit(save=true){
   if(!current())return
-  index++;seated=false;drag=false;show();if(save)commit()
+  const finished=current()
+  if(finished.order===32)wrap(finished,render)
+  if(finished.tail)notify('Podés cortar el sobrante con el alicate')
+  if(preparing())prep++
+  else index++
+  if(hard)picked=''
+  seated=false;drag=false;show();if(save)commit()
   if(!current())notify('¡Modelo completo!')
  }
  $('#fit').onclick=()=>{if(!hard)fit()}
@@ -243,7 +286,7 @@ export function puzzle({meshes,scene,commit,render,notify}){
   if(!group.visible)return false
   if(pc.visible&&ray.intersectObject(pc,true).length){if(usb)desk.open();else notify('Conectá el USB virtual para configurar');return true}
   if(hard&&ray.intersectObject(readout).length){charge();return true}
-  if(!b||b.check||seated||b.pin||waiting())return false
+  if(need()||!b||b.check||seated||b.pin||waiting())return false
   if(!hard&&ray.intersectObject(b.ghost,true).length){fit();return true}
   if((b.lead||!ray.intersectObject(b.part,true).length)&&!(stage.visible&&ray.ray.distanceToPoint(stage.position)<.009))return false
   plane.constant=-(b.mid.y+b.start.y)
@@ -274,13 +317,16 @@ export function puzzle({meshes,scene,commit,render,notify}){
  }
  function limit(n){return Math.min(hard&&!circuit.ready()?circuit.checkpoint:all.length,Math.max(0,n||0))}
  show()
- return {circuit,targets:()=>all.filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get tinTarget(){
+ return {need,inspect,trim,takeSupply,circuit,targets:()=>[...all,...aux].filter(b=>b.part.visible).map(b=>b.part),begin,move,end,get busy(){return drag},get index(){return index},get visible(){return group.visible},toolHit,fasten,solder,get tinTarget(){
   const b=current()
+  if(preparing())return group.visible&&b.pin?b:null
   if(!hard||!group.visible||!b?.lead)return null
   if(b.pin)return b
   const next=all[index+1]
   return next?.pin&&next.lead===b.lead?next:null
- },get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return current()?.mid},device:()=>({config,resume,wiring:circuit.data(),usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;other=d.other||{progress:0};usb=!!d.usb;on=!!d.on;profile=d.profile||0;config=d.config||{};on=on&&!!config.ok;circuit.restore(d.wiring)
+ },get operation(){return target()},get hard(){return hard},get total(){return all.length},get focus(){return current()?.mid},device:()=>({prep,picked,cuts,config,resume,wiring:circuit.data(),usb,on,profile,hard,other,seated,charging,total:all.length}),restore(i,d={}){prep=d.prep||0;picked=d.picked||"";cuts=d.cuts||[];hard=!!d.hard;all=hard?real:easy;seated=!!d.seated;charging=d.charging||0;
+ if(charging&&d.prep===undefined)charging=Date.now()-Math.min(600000,Math.max(0,Date.now()-charging)*10);
+ other=d.other||{progress:0};usb=!!d.usb;on=!!d.on;profile=d.profile||0;config=d.config||{};on=on&&!!config.ok;circuit.restore(d.wiring)
  resume=d.resume||null
  if(!d.wiring){
   const old=hard?{progress:i,usb,on}:other
